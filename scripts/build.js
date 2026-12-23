@@ -1,7 +1,7 @@
 import {mkdir,copyFile,readFile,writeFile} from 'node:fs/promises';
 await mkdir('public/assets',{recursive:true});
 await mkdir('public/vendor',{recursive:true});
-for(const file of ['app.css','visual.js','loader.js','vector-demo.js'])await copyFile('assets/'+file,'public/assets/'+file);
+for(const file of ['app.css','visual.js','loader.js','vector-demo.js','pipeline.js'])await copyFile('assets/'+file,'public/assets/'+file);
 await copyFile('node_modules/three/build/three.module.js','public/vendor/three.module.js');
 await copyFile('node_modules/lenis/dist/lenis.mjs','public/vendor/lenis.mjs');
 await copyFile('index.html','public/index.html');

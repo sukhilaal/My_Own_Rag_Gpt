@@ -1,5 +1,6 @@
 import {WebGLRenderer,Scene,OrthographicCamera,Group,BufferGeometry,Float32BufferAttribute,Points,PointsMaterial,CanvasTexture,Mesh,MeshBasicMaterial,ConeGeometry,CylinderGeometry,SphereGeometry,Vector3,Sprite,SpriteMaterial} from '/vendor/three.module.js';
 import {createVectorDemo,drawVectorCanvas} from './vector-demo.js';
+import {heroPhase,pipelineStages} from './pipeline.js';
 
 const stage=document.querySelector('.hero-stage'),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const demo=createVectorDemo();
@@ -19,6 +20,34 @@ const query=document.getElementById('hero-query'),match=document.getElementById(
 const canvas=document.getElementById('hero-canvas'),fallbackCanvas=document.getElementById('hero-fallback-canvas');
 let renderer,scene,camera,field,arrowA,arrowB,originDot,fallback,fw=1,fh=1,aspect=1;
 let visible=true,heroStarted=null,lastText='',lastTitleCount=-1,tilt=0;
+const pipeline=document.getElementById('hero-pipeline'),stageLabel=document.getElementById('hero-stage-label');
+const nodes=[...pipeline.querySelectorAll('.pipeline-node')],packet=document.getElementById('pipeline-packet');
+const nodeX=[42,133,240,344,434];
+let currentKind='',currentStage=-1;
+function showPhase(phase){
+  if(currentKind!==phase.kind){
+    currentKind=phase.kind;
+    stage.classList.toggle('show-pipeline',phase.kind==='pipeline');
+    pipeline.hidden=phase.kind!=='pipeline';
+    stageLabel.textContent=phase.kind==='pipeline'?'Document / Transformer pipeline':'A + B / Cosine similarity';
+    if(phase.kind==='vector'){lastText='\0';currentStage=-1;}
+  }
+  if(phase.kind!=='pipeline')return;
+  if(currentStage!==phase.stage){
+    currentStage=phase.stage;
+    nodes.forEach((node,i)=>{
+      node.classList.toggle('is-active',i===phase.stage);
+      node.classList.toggle('is-passed',i<phase.stage);
+    });
+    query.textContent=pipelineStages[phase.stage].name;
+    match.textContent=pipelineStages[phase.stage].detail;
+    similarity.textContent='Stage '+(phase.stage+1)+' / 5';
+  }
+  const from=Math.min(4,Math.floor(phase.packet)),to=Math.min(4,from+1);
+  const fraction=phase.packet-from;
+  packet.setAttribute('cx',String(nodeX[from]+(nodeX[to]-nodeX[from])*fraction));
+  packet.style.opacity=from===4?'0':'1';
+}
 const up=new Vector3(0,1,0);
 function makeArrow(color,label){
   const group=new Group(),shaft=new Mesh(new CylinderGeometry(.014,.014,1,16),new MeshBasicMaterial({color}));
@@ -107,7 +136,8 @@ if(loader&&!loader.classList.contains('vl-done')){
 function tick(time){
   if(lenis)lenis.raf(time);
   if(heroStarted!==null){
-    const elapsed=Math.max(0,time-heroStarted),frame=demo.frame(elapsed,reduced,aspect);
+    const elapsed=Math.max(0,time-heroStarted),phase=heroPhase(elapsed,reduced);
+    showPhase(phase);
     if(!reduced){
       const one='Explore your',two='vector space.',count=Math.floor(elapsed/42);
       if(count!==lastTitleCount&&count<=one.length+two.length+15){
@@ -117,6 +147,8 @@ function tick(time){
         lastTitleCount=count;
       }
     }
+    if(phase.kind==='vector'){
+    const frame=demo.frame(phase.elapsed,false,aspect);
     if(frame.typed!==lastText){
       query.textContent=frame.typed;
       match.textContent=frame.complete?'A P'+frame.pair.a0.id+'→P'+frame.pair.a1.id+' · B P'+frame.pair.b0.id+'→P'+frame.pair.b1.id:'Typing query';
@@ -133,6 +165,7 @@ function tick(time){
       }else{arrowA.group.visible=arrowA.sprite.visible=arrowB.group.visible=arrowB.sprite.visible=false;}
       renderer.render(scene,camera);
     }else if(visible&&fallback)drawVectorCanvas(fallback,fw,fh,demo.points,frame);
+    }
   }
   requestAnimationFrame(tick);
 }

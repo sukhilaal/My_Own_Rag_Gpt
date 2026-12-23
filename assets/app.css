@@ -125,3 +125,19 @@ button,.algo-btn,.badge,.rcard,.dcard,.ollama-status,.chat-q,.chat-a,.ctx-expand
 #hero-similarity{color:#ff9a50;white-space:nowrap}
 @media(max-width:680px){.hero-stage #hero-canvas,.hero-stage #hero-fallback-canvas{height:calc(100% - 89px)}.hero-demo-console{bottom:9px}}
 @media(prefers-reduced-motion:reduce){#hero-title .hero-type-caret,.hero-demo-query i{animation:none!important}}
+
+.hero-pipeline{position:absolute;z-index:2;inset:36px 9px 99px;display:grid;place-items:center;pointer-events:none}
+.hero-pipeline[hidden]{display:none}
+.hero-pipeline svg{width:100%;height:100%;overflow:visible}
+.hero-stage.show-pipeline canvas,.hero-stage.show-pipeline .hero-fallback{visibility:hidden}
+.pipeline-node{color:#9c6949;opacity:.48;transition:opacity .35s,color .35s}
+.pipeline-node rect{fill:#22140d;stroke:currentColor;stroke-width:1.5}
+.pipeline-node path,.pipeline-node ellipse{stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pipeline-node text{fill:currentColor;font:600 12px 'IBM Plex Mono',Consolas,monospace;text-anchor:middle}
+.pipeline-node.is-passed{color:#e99b60;opacity:.85}
+.pipeline-node.is-active{color:#ffb16f;opacity:1}
+.pipeline-node.is-active rect{fill:#51260e;stroke:#ff8b38;stroke-width:2;filter:drop-shadow(0 0 7px #ff762488)}
+.pipeline-node.is-active .pipeline-layers{animation:pipeline-scan .8s ease-in-out infinite alternate}
+@keyframes pipeline-scan{from{opacity:.45}to{opacity:1}}
+#pipeline-packet{filter:drop-shadow(0 0 5px #ff812c)}
+@media(prefers-reduced-motion:reduce){.pipeline-node{transition:none}.pipeline-node.is-active .pipeline-layers{animation:none}}

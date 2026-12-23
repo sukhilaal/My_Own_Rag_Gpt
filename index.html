@@ -271,7 +271,35 @@ button {
     <div class="hero-fallback"></div>
     <canvas id="hero-canvas"></canvas>
     <canvas id="hero-fallback-canvas"></canvas>
-    <span class="stage-label top">A + B / Cosine similarity</span>
+    <span class="stage-label top" id="hero-stage-label">A + B / Cosine similarity</span>
+    <div class="hero-pipeline" id="hero-pipeline" hidden>
+      <svg viewBox="0 0 480 190" xmlns="http://www.w3.org/2000/svg" fill="none">
+        <g class="pipeline-links" stroke="#804523" stroke-width="2" stroke-dasharray="4 5">
+          <path d="M68 89 H105"/><path d="M162 89 H205"/><path d="M275 89 H316"/><path d="M371 89 H408"/>
+        </g>
+        <g class="pipeline-node" data-node="0" transform="translate(42 89)">
+          <rect x="-26" y="-33" width="52" height="66" rx="12"/><path d="M-13 -22 H5 L15 -12 V19 H-13 Z M5 -22 V-12 H15 M-7 -4 H8 M-7 3 H8 M-7 10 H4"/>
+          <text y="52">PDF</text>
+        </g>
+        <g class="pipeline-node" data-node="1" transform="translate(133 89)">
+          <rect x="-28" y="-33" width="56" height="66" rx="12"/><path d="M-15 -20 H14 V-10 H-15 Z M-15 -5 H9 V5 H-15 Z M-15 10 H15 V20 H-15 Z"/>
+          <text y="52">Chunks</text>
+        </g>
+        <g class="pipeline-node" data-node="2" transform="translate(240 89)">
+          <rect x="-35" y="-40" width="70" height="80" rx="13"/><g class="pipeline-layers"><path d="M-22 -23 H22 M-22 -12 H22 M-22 -1 H22 M-22 10 H22 M-22 21 H22"/><path d="M-13 -27 V25 M0 -27 V25 M13 -27 V25" opacity=".5"/></g>
+          <text y="57">Transformer</text>
+        </g>
+        <g class="pipeline-node" data-node="3" transform="translate(344 89)">
+          <rect x="-27" y="-33" width="54" height="66" rx="12"/><path d="M-16 -18 H-20 V18 H-16 M16 -18 H20 V18 H16 M-11 -12 H8 M-11 -4 H13 M-11 4 H4 M-11 12 H10"/>
+          <text y="52">Vectors</text>
+        </g>
+        <g class="pipeline-node" data-node="4" transform="translate(434 89)">
+          <rect x="-26" y="-33" width="52" height="66" rx="12"/><ellipse cy="-15" rx="16" ry="6"/><path d="M-16 -15 V13 C-16 21 16 21 16 13 V-15 M-16 -1 C-16 7 16 7 16 -1"/>
+          <text y="52">Index</text>
+        </g>
+        <circle id="pipeline-packet" r="4" fill="#ffc18a" cx="42" cy="89"/>
+      </svg>
+    </div>
     <div class="hero-demo-console">
       <div class="hero-demo-query"><span>⌕</span><span id="hero-query"></span><i></i></div>
       <div class="hero-demo-result"><span id="hero-match">Waiting for query</span><span id="hero-similarity">—</span></div>
