@@ -38,10 +38,12 @@ test('hero and loader share deterministic vectors, matches and progressive timin
   const demo=createVectorDemo();
   assert.equal(demo.points.length,72);
   assert.equal(demo.frame(0).complete,false);
-  const drawn=demo.frame(1000),matched=demo.frame(1800);
+  const drawn=demo.frame(1000),matched=demo.frame(2400);
   assert.ok(drawn.progress>0&&drawn.progress<1);assert.equal(matched.progress,1);
+  assert.ok(Math.abs(drawn.comparison.cosine-Math.cos(drawn.comparison.angle))<1e-10);
+  assert.ok(Math.abs(demo.frame(700).comparison.cosine-1)<1e-10);
   assert.deepEqual(drawn.best.metrics,metrics(drawn.v,drawn.best.point.v));
   assert.equal(metrics(vector('same',0),vector('same',0)).distance,0);
-  assert.equal(demo.frame(2400).text,'sushi recipes');
+  assert.equal(demo.frame(3000).text,'sushi recipes');
   assert.equal(demo.frame(0,true).progress,1);
 });

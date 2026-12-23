@@ -17,14 +17,28 @@ export function vector(text,group){
   const angle=group*Math.PI/3+((h%1000)/1000-.5)*.48;
   const radius=.70+(((h>>>10)%1000)/1000-.5)*.22;
   const v=Array(16).fill(0);
-  v[0]=Math.cos(angle)*radius;v[1]=Math.sin(angle)*radius;v[2+group]=1.1;
-  for(let j=8;j<16;j++){h=(Math.imul(h,1664525)+1013904223)>>>0;v[j]=(h/4294967296-.5)*.3;}
+  v[0]=Math.cos(angle)*radius;v[1]=Math.sin(angle)*radius;v[2+group]=.9;
+  for(let j=8;j<16;j++){h=(Math.imul(h,1664525)+1013904223)>>>0;v[j]=(h/4294967296-.5)*1.05;}
   return v;
 }
 export function metrics(a,b){
   let dot=0,aa=0,bb=0,d=0;
   for(let i=0;i<a.length;i++){dot+=a[i]*b[i];aa+=a[i]*a[i];bb+=b[i]*b[i];d+=(a[i]-b[i])**2;}
   return {cosine:dot/(Math.sqrt(aa*bb)||1),distance:Math.sqrt(d)};
+}
+function unit(v){const n=Math.hypot(...v)||1;return v.map(x=>x/n);}
+export function comparison(a,b,progress){
+  const u=unit(a),v=unit(b),cos=Math.max(-1,Math.min(1,metrics(u,v).cosine));
+  const targetAngle=Math.acos(cos);
+  let orth=v.map((x,i)=>x-cos*u[i]),norm=Math.hypot(...orth);
+  if(norm<1e-8){
+    const axis=u.reduce((best,x,i)=>Math.abs(x)<Math.abs(u[best])?i:best,0);
+    orth=u.map((x,i)=>(i===axis?1:0)-u[axis]*x);norm=Math.hypot(...orth);
+  }
+  orth=orth.map(x=>x/norm);
+  const angle=targetAngle*Math.max(0,Math.min(1,progress));
+  const moving=u.map((x,i)=>x*Math.cos(angle)+orth[i]*Math.sin(angle));
+  return {angle,targetAngle,cosine:metrics(u,moving).cosine,distance:metrics(u,moving).distance};
 }
 export function createVectorDemo(){
   const points=groups.flatMap((words,group)=>words.map(word=>({word,group,v:vector(word,group)})));
@@ -34,51 +48,53 @@ export function createVectorDemo(){
     const [text,group]=prompts[index],v=vector(text,group);
     let best=null;
     for(const point of points){
-      if(point.word.toLowerCase()===text.toLowerCase())continue;
-      const m=metrics(v,point.v);
-      if(!best||m.cosine>best.metrics.cosine)best={point,metrics:m};
+      if(point.group!==group||point.word.toLowerCase()===text.toLowerCase())continue;
+      const m=metrics(v,point.v),target=[.3,.78,.45,.18,.67,.38][index],score=Math.abs(m.cosine-target);
+      if(!best||score<best.score)best={point,metrics:m,score};
     }
     const value={text,v,best};cache.set(index,value);return value;
   }
   return {points,frame(elapsed,reduced=false){
-    const t=Math.max(0,elapsed),cycle=2400,index=Math.floor(t/cycle)%prompts.length,local=t%cycle;
+    const t=Math.max(0,elapsed),cycle=3000,index=Math.floor(t/cycle)%prompts.length,local=t%cycle;
     const sample=result(reduced?0:index),typed=reduced?sample.text.length:Math.min(sample.text.length,Math.floor(local/55));
     const complete=typed===sample.text.length;
-    const fraction=reduced?1:Math.max(0,Math.min(1,(local-sample.text.length*55-180)/850));
-    return {...sample,typed:sample.text.slice(0,typed),complete,progress:fraction*fraction*(3-2*fraction)};
+    const fraction=reduced?1:Math.max(0,Math.min(1,(local-sample.text.length*55-150)/1200));
+    const progress=fraction*fraction*(3-2*fraction);
+    return {...sample,typed:sample.text.slice(0,typed),complete,progress,
+      comparison:comparison(sample.v,sample.best.point.v,progress)};
   }};
 }
-export function projectVector(v){
-  return {
-    x:v[0]*.68+v[8]*1.35-v[10]*.8+v[12]*.55,
-    y:v[1]*.68+v[9]*1.35-v[11]*.8+v[13]*.55,
-    z:(v[14]-v[15])*1.7+(v[10]+v[11])*.6
-  };
-}
 export function drawVectorCanvas(ctx,width,height,points,frame){
-  const project=v=>{const p=projectVector(v);return {x:width/2+p.x*(width/2-24),y:height/2-p.y*(height/2-18)};};
-  function dot(p,r,alpha){
-    ctx.globalAlpha=alpha;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-  }
-  function ring(p,label){
-    ctx.strokeStyle='#ff812c';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.stroke();
-    dot(p,3.5,1);ctx.font='600 11px Consolas,monospace';ctx.fillStyle='#ff9b53';
-    ctx.fillText(label,Math.min(width-12,p.x+11),Math.max(12,p.y-10));
-  }
   ctx.clearRect(0,0,width,height);
-  points.forEach((p,i)=>dot(project(p.v),1.4+(i%3)*.35,.48+(i%5)*.12));
-  if(!frame.complete)return;
-  const a=project(frame.v),b=project(frame.best.point.v),amount=frame.progress;
-  const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
-  if(amount>0&&len>4){
-    const ux=dx/len,uy=dy/len,angle=Math.atan2(dy,dx);
-    const gap=Math.min(10,len*.18),start={x:a.x+ux*gap,y:a.y+uy*gap},end={x:b.x-ux*gap,y:b.y-uy*gap};
-    const x=start.x+(end.x-start.x)*amount,y=start.y+(end.y-start.y)*amount;
-    ctx.save();ctx.strokeStyle='#ff812c';ctx.fillStyle='#ff812c';ctx.lineWidth=2;ctx.shadowColor='#ff7020';ctx.shadowBlur=8;
-    ctx.beginPath();ctx.moveTo(start.x,start.y);ctx.lineTo(x,y);ctx.stroke();
-    const size=Math.min(9,(len-2*gap)*amount*.7);
-    if(size>2){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-size*Math.cos(angle-.48),y-size*Math.sin(angle-.48));ctx.lineTo(x-size*Math.cos(angle+.48),y-size*Math.sin(angle+.48));ctx.closePath();ctx.fill();}
-    ctx.restore();
+  for(let i=0;i<85;i++){
+    const x=((i*73+19)%997)/997*width,y=((i*137+43)%991)/991*height;
+    ctx.globalAlpha=.17+(i%4)*.07;ctx.fillStyle='#fff';
+    ctx.beginPath();ctx.arc(x,y,1+(i%3)*.3,0,Math.PI*2);ctx.fill();
   }
-  ring(a,'Q');if(amount>.75)ring(b,'M');
+  ctx.globalAlpha=1;
+  if(!frame.complete)return;
+  const origin={x:width*.42,y:height*.83},length=Math.min(width*.43,height*.76);
+  const grow=Math.min(1,frame.progress*4),angle=frame.comparison.angle;
+  const arrow=(theta,color,label)=>{
+    if(grow<=0)return;
+    const len=length*grow,dx=Math.cos(theta),dy=-Math.sin(theta);
+    const x=origin.x+dx*len,y=origin.y+dy*len,head=Math.min(19,len*.27);
+    ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=4;ctx.lineCap='round';
+    ctx.shadowColor=color;ctx.shadowBlur=12;
+    ctx.beginPath();ctx.moveTo(origin.x,origin.y);ctx.lineTo(x-dx*head*.65,y-dy*head*.65);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-dx*head-dy*head*.48,y-dy*head+dx*head*.48);
+    ctx.lineTo(x-dx*head+dy*head*.48,y-dy*head-dx*head*.48);ctx.closePath();ctx.fill();ctx.restore();
+    ctx.fillStyle=color;ctx.font='700 14px Consolas,monospace';
+    ctx.fillText(label,Math.max(8,Math.min(width-18,x+9)),Math.max(15,y-8));
+  };
+  if(grow>0){
+    const radius=Math.min(44,length*.28)*grow;
+    ctx.fillStyle='#ff812c25';ctx.strokeStyle='#ff9b53';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(origin.x,origin.y);ctx.arc(origin.x,origin.y,radius,0,-angle,true);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.arc(origin.x,origin.y,radius,0,-angle,true);ctx.stroke();
+    arrow(0,'#ffc18a','A');arrow(angle,'#ff7624','B');
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(origin.x,origin.y,4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#ffb477';ctx.font='600 12px Consolas,monospace';
+    ctx.fillText('θ '+(angle*180/Math.PI).toFixed(1)+'°',Math.min(width-70,origin.x+radius+9),Math.max(15,origin.y-radius*.55));
+  }
 }

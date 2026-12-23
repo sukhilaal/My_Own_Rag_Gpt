@@ -184,7 +184,7 @@ button {
 #vector-loader .vl-query{font:500 clamp(14px,1.8vw,20px)/1.25 'IBM Plex Mono',Consolas,monospace;color:#fff1e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #vector-loader .vl-caret{display:inline-block;width:2px;height:1em;background:#ff8b38;vertical-align:middle;margin-left:3px;animation:vl-blink .8s step-end infinite}
 #vector-loader .vl-query-status{font:500 10px/1.2 'IBM Plex Mono',Consolas,monospace;color:#ff9b53;border:1px solid #69401f;border-radius:999px;padding:6px 9px;white-space:nowrap}
-#vector-loader .vl-stage{position:relative;height:clamp(170px,32vh,340px);overflow:hidden;border:1px solid #3d3025;border-radius:15px;background-color:#0a0a09;background-image:linear-gradient(#76502e24 1px,transparent 1px),linear-gradient(90deg,#76502e24 1px,transparent 1px);background-size:26px 26px}
+#vector-loader .vl-stage{position:relative;height:clamp(190px,38vh,400px);overflow:hidden;border:1px solid #3d3025;border-radius:15px;background-color:#0a0a09;background-image:linear-gradient(#76502e24 1px,transparent 1px),linear-gradient(90deg,#76502e24 1px,transparent 1px);background-size:26px 26px}
 #vector-loader canvas{width:100%;height:100%;display:block}
 #vector-loader .vl-axis{position:absolute;bottom:7px;left:10px;color:#a38d7b;font:500 9px/1.2 'IBM Plex Mono',Consolas,monospace;letter-spacing:.08em;pointer-events:none}
 #vector-loader .vl-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
@@ -217,19 +217,19 @@ button {
     </div>
     <div class="vl-panel">
       <div class="vl-eyebrow">Embedding space / 16D</div>
-      <h2>Mapping meaning<span>.</span></h2>
-      <p class="vl-sub">Searching demo vectors and measuring their similarity.</p>
+      <h2>Vector similarity<span>.</span></h2>
+      <p class="vl-sub">Watch two unit vectors sweep through their cosine angle.</p>
       <div class="vl-prompt" aria-hidden="true">
         <span class="vl-prompt-icon">⌕</span>
         <div class="vl-prompt-body"><div class="vl-label">Search prompt</div><div class="vl-query"><span id="vl-query"></span><i class="vl-caret"></i></div></div>
         <span class="vl-query-status" id="vl-status">Typing</span>
       </div>
-      <div class="vl-stage"><canvas id="vl-canvas" aria-hidden="true"></canvas><span class="vl-axis">2D projection · demo vectors</span></div>
+      <div class="vl-stage"><canvas id="vl-canvas" aria-hidden="true"></canvas><span class="vl-axis">Angle view · normalized vectors</span></div>
       <div class="vl-metrics">
-        <div class="vl-card"><div class="vl-label">↔ Euclidean distance</div><div class="vl-value" id="vl-distance">—</div></div>
+        <div class="vl-card"><div class="vl-label">↔ Unit-vector distance</div><div class="vl-value" id="vl-distance">—</div></div>
         <div class="vl-card"><div class="vl-label">Cosine similarity</div><div class="vl-value" id="vl-cosine">—</div></div>
       </div>
-      <div class="vl-match"><b>Nearest match</b> · <span id="vl-match">Waiting for query</span></div>
+      <div class="vl-match"><b>Target vector</b> · <span id="vl-match">Waiting for query</span></div>
     </div>
     <div class="vl-track"><div class="vl-progress" id="vl-progress"></div></div>
     <div class="vl-footer"><button type="button" id="vl-skip">Skip loading</button><span class="vl-credit"><span id="vl-credit"></span><i class="vl-caret"></i></span></div>
@@ -271,7 +271,7 @@ button {
     <div class="hero-fallback"></div>
     <canvas id="hero-canvas"></canvas>
     <canvas id="hero-fallback-canvas"></canvas>
-    <span class="stage-label top">Live / Vector search</span>
+    <span class="stage-label top">A + B / Cosine similarity</span>
     <div class="hero-demo-console">
       <div class="hero-demo-query"><span>⌕</span><span id="hero-query"></span><i></i></div>
       <div class="hero-demo-result"><span id="hero-match">Waiting for query</span><span id="hero-similarity">—</span></div>
