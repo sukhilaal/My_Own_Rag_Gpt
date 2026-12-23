@@ -197,6 +197,13 @@ button {
 @media(prefers-reduced-motion:reduce){#vector-loader *,#vector-loader{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="/assets/app.css">
+<style id="loader-recovery">
+@keyframes vl-failsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+#vector-loader#vector-loader{animation:vl-failsafe .01s 6s forwards!important}
+#vector-loader #vl-skip{width:auto;border:1px solid #52627b;border-radius:999px;background:#172238;color:#e4edff;padding:7px 13px;font-family:inherit;font-size:12px;font-weight:500;cursor:pointer}
+#vector-loader #vl-skip:focus-visible{outline:2px solid #70e8d4;outline-offset:3px}
+</style>
+<noscript><style>#vector-loader{display:none!important}</style></noscript>
 </head>
 <body>
 <div id="vector-loader" role="status" aria-label="Loading My Own RAG GPT">
@@ -222,15 +229,29 @@ button {
       </div>
     </div>
     <div class="vl-track"><div class="vl-progress" id="vl-progress"></div></div>
-    <div class="vl-footer"><span>Preparing workspace</span><span class="vl-credit"><span id="vl-credit"></span><i class="vl-caret"></i></span></div>
+    <div class="vl-footer"><button type="button" id="vl-skip">Skip loading</button><span class="vl-credit"><span id="vl-credit"></span><i class="vl-caret"></i></span></div>
   </div>
 </div>
 <script>
 (function(){
   var overlay=document.getElementById('vector-loader'),canvas=document.getElementById('vl-canvas');
-  if(!overlay||!canvas)return;
-  var ctx=canvas.getContext('2d'),reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var started=performance.now(),seed=71,w=0,h=0,ratio=1,frame=0,finished=false,ready=document.readyState==='complete';
+  if(!overlay)return;
+  var finished=false;
+  function dismiss(){
+    if(overlay.classList.contains('vl-done'))return;
+    finished=true;
+    overlay.classList.add('vl-done');
+    window.removeEventListener('resize',resize);
+    setTimeout(function(){overlay.remove()},600);
+  }
+  setTimeout(dismiss,5000);
+  var skip=document.getElementById('vl-skip');
+  if(skip)skip.addEventListener('click',dismiss);
+  if(!canvas){dismiss();return;}
+  var ctx=canvas.getContext('2d');
+  if(!ctx){dismiss();return;}
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var started=performance.now(),seed=71,w=0,h=0,ratio=1,frame=0,ready=document.readyState==='complete';
   var distanceEl=document.getElementById('vl-distance'),cosEl=document.getElementById('vl-cosine');
   var aEl=document.getElementById('vl-a'),bEl=document.getElementById('vl-b'),credit=document.getElementById('vl-credit');
   var progress=document.getElementById('vl-progress'),signature='Made By Om Aman';
@@ -262,7 +283,7 @@ button {
   }
   function draw(now){
     if(finished)return;
-    var elapsed=now-started,t=reduce?0:elapsed;
+    var elapsed=Math.max(0,now-started),t=reduce?0:elapsed;
     ctx.clearRect(0,0,w,h);
     var vectors=points.map(function(p){return vector(p,t)}),positions=vectors.map(screen);
     for(var i=0;i<positions.length;i++){
@@ -284,8 +305,8 @@ button {
     function preview(v){return '['+v.slice(0,4).map(function(n){return n.toFixed(2)}).join(', ')+', …]'}
     aEl.textContent=preview(av);bEl.textContent=preview(bv);
     credit.textContent=signature.slice(0,reduce?signature.length:Math.max(0,Math.floor((elapsed-450)/105)));
-    progress.style.width=Math.min(100,elapsed/42)+'%';
-    if((ready&&elapsed>=(reduce?700:4200))||elapsed>=8500){finished=true;overlay.classList.add('vl-done');setTimeout(function(){overlay.remove()},reduce?0:600);window.removeEventListener('resize',resize);return}
+    progress.style.width=Math.min(100,elapsed/28)+'%';
+    if(ready&&elapsed>=(reduce?700:2800)){dismiss();return}
     frame=requestAnimationFrame(draw);
   }
   window.addEventListener('load',function(){ready=true},{once:true});
