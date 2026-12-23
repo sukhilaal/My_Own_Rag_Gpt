@@ -1,4 +1,4 @@
-# Vector RAG Workbench
+# My_Own_Rag_Gpt
 
 **Explore vector search, compare indexing algorithms, and query your own documents in an interactive workspace.**
 
@@ -35,8 +35,8 @@ The default mode uses deterministic 768-dimensional token embeddings and extract
 Install Node.js 20 or newer, then run
 
 ```sh
-git clone https://github.com/sukhilaal/vector-rag-workbench.git
-cd vector-rag-workbench
+git clone https://github.com/sukhilaal/My_Own_Rag_Gpt.git
+cd My_Own_Rag_Gpt
 npm install
 npm test
 npm start
