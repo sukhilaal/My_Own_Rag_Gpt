@@ -37,7 +37,8 @@ test('scatter pairs change and cosine matches actual projected directions',()=>{
   assert.equal(demo.points.length,120);
   const early=demo.frame(900,false,aspect),late=demo.frame(3000,false,aspect),next=demo.frame(3400,false,aspect);
   assert.ok(early.aProgress>0&&early.bProgress===0);
-  assert.equal(new Set([late.pair.a0.id,late.pair.a1.id,late.pair.b0.id,late.pair.b1.id]).size,4);
+  assert.equal(late.pair.a0.id,late.pair.b0.id);
+  assert.equal(new Set([late.pair.a0.id,late.pair.a1.id,late.pair.b1.id]).size,3);
   assert.equal(late.aProgress,1);assert.equal(late.bProgress,1);
   const p=late.pair,a=[(p.a1.x-p.a0.x)*aspect,p.a1.y-p.a0.y],b=[(p.b1.x-p.b0.x)*aspect,p.b1.y-p.b0.y];
   assert.ok(Math.abs(late.cosine-metrics(a,b).cosine)<1e-10);

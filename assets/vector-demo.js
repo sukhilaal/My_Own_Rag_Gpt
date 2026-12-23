@@ -28,9 +28,9 @@ export function createVectorDemo(){
     const target=targets[cycle%targets.length];
     let best=null;
     for(let n=0;n<1600;n++){
-      const ids=Array.from({length:4},()=>Math.floor(rng()*points.length));
-      if(new Set(ids).size!==4)continue;
-      const [a0,a1,b0,b1]=ids.map(i=>points[i]);
+      const ids=Array.from({length:3},()=>Math.floor(rng()*points.length));
+      if(new Set(ids).size!==3)continue;
+      const [a0,a1,b1]=ids.map(i=>points[i]),b0=a0;
       const ax=(a1.x-a0.x)*aspect,ay=a1.y-a0.y,bx=(b1.x-b0.x)*aspect,by=b1.y-b0.y;
       const la=Math.hypot(ax,ay),lb=Math.hypot(bx,by);
       if(la<.65||lb<.65)continue;
@@ -42,9 +42,8 @@ export function createVectorDemo(){
         const y=b0.y+Math.sin(angleA+delta*t)*lb*t;
         if(Math.abs(x)>.94||Math.abs(y)>.94)penalty+=.5;
       }
-      const originGap=Math.hypot((a0.x-b0.x)*aspect,a0.y-b0.y);
       const score=Math.abs(cos-target)*3+Math.max(0,1.05-la)*.7+Math.max(0,1.05-lb)*.7+
-        Math.max(0,.45-originGap)*2+penalty;
+        penalty;
       if(!best||score<best.score)best={a0,a1,b0,b1,ax,ay,bx,by,la,lb,angleA,delta,score};
     }
     if(!best)throw new Error('Could not select vector pair');

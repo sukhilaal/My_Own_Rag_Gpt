@@ -1,4 +1,4 @@
-import {WebGLRenderer,Scene,OrthographicCamera,Group,BufferGeometry,Float32BufferAttribute,Points,PointsMaterial,CanvasTexture,Mesh,MeshBasicMaterial,ConeGeometry,CylinderGeometry,Vector3,Sprite,SpriteMaterial} from '/vendor/three.module.js';
+import {WebGLRenderer,Scene,OrthographicCamera,Group,BufferGeometry,Float32BufferAttribute,Points,PointsMaterial,CanvasTexture,Mesh,MeshBasicMaterial,ConeGeometry,CylinderGeometry,SphereGeometry,Vector3,Sprite,SpriteMaterial} from '/vendor/three.module.js';
 import {createVectorDemo,drawVectorCanvas} from './vector-demo.js';
 
 const stage=document.querySelector('.hero-stage'),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,7 +17,7 @@ document.querySelectorAll('[data-workspace]').forEach(button=>button.addEventLis
 }));
 const query=document.getElementById('hero-query'),match=document.getElementById('hero-match'),similarity=document.getElementById('hero-similarity');
 const canvas=document.getElementById('hero-canvas'),fallbackCanvas=document.getElementById('hero-fallback-canvas');
-let renderer,scene,camera,field,arrowA,arrowB,fallback,fw=1,fh=1,aspect=1;
+let renderer,scene,camera,field,arrowA,arrowB,originDot,fallback,fw=1,fh=1,aspect=1;
 let visible=true,heroStarted=null,lastText='',lastTitleCount=-1,tilt=0;
 const up=new Vector3(0,1,0);
 function makeArrow(color,label){
@@ -73,6 +73,8 @@ try{
   // The cloud shares the same aspect correction as the arrows.
   cloud.scale.set(aspect*.88,.88,1);
   arrowA=makeArrow(0xffc18a,'A');arrowB=makeArrow(0xff7624,'B');
+  originDot=new Mesh(new SphereGeometry(.025,16,12),new MeshBasicMaterial({color:0xffffff}));
+  field.add(originDot);originDot.visible=false;
   stage.classList.add('is-ready');
 }catch(_){
   renderer=null;stage.classList.add('use-canvas');fallback=fallbackCanvas.getContext('2d');
@@ -123,7 +125,9 @@ function tick(time){
     similarity.textContent=frame.cosine!==null?'cos '+frame.cosine.toFixed(3)+' · '+(frame.angle*180/Math.PI).toFixed(0)+'°':'—';
     if(visible&&renderer){
       field.rotation.z+=(tilt-field.rotation.z)*.05;
+      originDot.visible=frame.complete&&frame.aProgress>0;
       if(frame.complete){
+        originDot.position.copy(world(frame.pair.a0));
         setArrow(arrowA,frame.pair.a0,frame.endA,frame.aProgress);
         setArrow(arrowB,frame.pair.b0,frame.endB,frame.bProgress);
       }else{arrowA.group.visible=arrowA.sprite.visible=arrowB.group.visible=arrowB.sprite.visible=false;}
