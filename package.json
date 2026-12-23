@@ -1,0 +1,11 @@
+{
+  "name": "vector-rag-workbench",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test",
+    "start": "node scripts/dev.js"
+  }
+}

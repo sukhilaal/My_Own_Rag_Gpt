@@ -1,0 +1,64 @@
+{
+  "version": 2,
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/search",
+      "destination": "/api/index?route=/search"
+    },
+    {
+      "source": "/benchmark",
+      "destination": "/api/index?route=/benchmark"
+    },
+    {
+      "source": "/items",
+      "destination": "/api/index?route=/items"
+    },
+    {
+      "source": "/insert",
+      "destination": "/api/index?route=/insert"
+    },
+    {
+      "source": "/delete/:id",
+      "destination": "/api/index?route=/delete/:id"
+    },
+    {
+      "source": "/hnsw-info",
+      "destination": "/api/index?route=/hnsw-info"
+    },
+    {
+      "source": "/stats",
+      "destination": "/api/index?route=/stats"
+    },
+    {
+      "source": "/status",
+      "destination": "/api/index?route=/status"
+    },
+    {
+      "source": "/doc/insert",
+      "destination": "/api/index?route=/doc/insert"
+    },
+    {
+      "source": "/doc/list",
+      "destination": "/api/index?route=/doc/list"
+    },
+    {
+      "source": "/doc/delete/:id",
+      "destination": "/api/index?route=/doc/delete/:id"
+    },
+    {
+      "source": "/doc/search",
+      "destination": "/api/index?route=/doc/search"
+    },
+    {
+      "source": "/doc/ask",
+      "destination": "/api/index?route=/doc/ask"
+    }
+  ]
+}
