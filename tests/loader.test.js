@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
-import {createVectorDemo,drawVectorCanvas,metrics,vector} from '../assets/vector-demo.js';
+import {createVectorDemo,drawVectorCanvas,metrics} from '../assets/vector-demo.js';
 const script=(await readFile(new URL('../assets/loader.js',import.meta.url),'utf8')).replace(/^import[^\n]*\n/,'');
 function setup(canvasAvailable=true){
   const timers=[],frames=[],classes=new Set(),listeners={},lines=[];
@@ -21,29 +21,27 @@ test('first frame tolerates an earlier timestamp and types the prompt',()=>{
   assert.equal(s.elements['vl-query'].textContent,'');assert.equal(s.lines.length,0);
   s.frames.shift()(400);assert.ok(s.elements['vl-query'].textContent.length>0);
 });
-test('arrow starts after typing and metrics describe a match',()=>{
+test('vectors draw sequentially and cosine appears after B starts',()=>{
   const s=setup();s.frames.shift()(750);
   assert.equal(s.elements['vl-query'].textContent,'binary tree');assert.equal(s.lines.length,0);
-  s.frames.shift()(1000);assert.ok(s.lines.length>0);
-  assert.match(s.elements['vl-distance'].textContent,/^\d+\.\d+$/);
-  assert.match(s.elements['vl-cosine'].textContent,/^-?\d+\.\d+$/);
-  assert.notEqual(s.elements['vl-match'].textContent,'Waiting for query');
+  s.frames.shift()(1000);assert.ok(s.lines.length>0);assert.equal(s.elements['vl-cosine'].textContent,'—');
+  s.frames.shift()(2100);assert.match(s.elements['vl-cosine'].textContent,/^-?\d+\.\d+ · \d+°$/);
 });
 test('timeout, skip and missing canvas dismiss independently',()=>{
   const s=setup();s.timers.find(t=>t.ms===7600).f();assert.ok(s.classes.has('vl-done'));
   const other=setup();other.listeners.click();assert.ok(other.classes.has('vl-done'));
   assert.ok(setup(false).classes.has('vl-done'));
 });
-test('hero and loader share deterministic vectors, matches and progressive timing',()=>{
-  const demo=createVectorDemo();
-  assert.equal(demo.points.length,72);
-  assert.equal(demo.frame(0).complete,false);
-  const drawn=demo.frame(1000),matched=demo.frame(2400);
-  assert.ok(drawn.progress>0&&drawn.progress<1);assert.equal(matched.progress,1);
-  assert.ok(Math.abs(drawn.comparison.cosine-Math.cos(drawn.comparison.angle))<1e-10);
-  assert.ok(Math.abs(demo.frame(700).comparison.cosine-1)<1e-10);
-  assert.deepEqual(drawn.best.metrics,metrics(drawn.v,drawn.best.point.v));
-  assert.equal(metrics(vector('same',0),vector('same',0)).distance,0);
-  assert.equal(demo.frame(3000).text,'sushi recipes');
-  assert.equal(demo.frame(0,true).progress,1);
+test('scatter pairs change and cosine matches actual projected directions',()=>{
+  const demo=createVectorDemo(),aspect=2.5;
+  assert.equal(demo.points.length,120);
+  const early=demo.frame(900,false,aspect),late=demo.frame(3000,false,aspect),next=demo.frame(3400,false,aspect);
+  assert.ok(early.aProgress>0&&early.bProgress===0);
+  assert.equal(new Set([late.pair.a0.id,late.pair.a1.id,late.pair.b0.id,late.pair.b1.id]).size,4);
+  assert.equal(late.aProgress,1);assert.equal(late.bProgress,1);
+  const p=late.pair,a=[(p.a1.x-p.a0.x)*aspect,p.a1.y-p.a0.y],b=[(p.b1.x-p.b0.x)*aspect,p.b1.y-p.b0.y];
+  assert.ok(Math.abs(late.cosine-metrics(a,b).cosine)<1e-10);
+  assert.notEqual(late.pair.a0.id,next.pair.a0.id);
+  assert.ok(Math.abs(late.endB.x-p.b1.x)<1e-10&&Math.abs(late.endB.y-p.b1.y)<1e-10);
+  assert.ok(Math.abs(demo.frame(0,true,aspect).cosine-late.cosine)<1e-10);
 });

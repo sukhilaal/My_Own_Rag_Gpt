@@ -216,20 +216,20 @@ button {
       <div class="vl-live">Vector engine</div>
     </div>
     <div class="vl-panel">
-      <div class="vl-eyebrow">Embedding space / 16D</div>
+      <div class="vl-eyebrow">Vector space / 2D projection</div>
       <h2>Vector similarity<span>.</span></h2>
-      <p class="vl-sub">Watch two unit vectors sweep through their cosine angle.</p>
+      <p class="vl-sub">Compare directions between pairs of scattered data points.</p>
       <div class="vl-prompt" aria-hidden="true">
         <span class="vl-prompt-icon">⌕</span>
         <div class="vl-prompt-body"><div class="vl-label">Search prompt</div><div class="vl-query"><span id="vl-query"></span><i class="vl-caret"></i></div></div>
         <span class="vl-query-status" id="vl-status">Typing</span>
       </div>
-      <div class="vl-stage"><canvas id="vl-canvas" aria-hidden="true"></canvas><span class="vl-axis">Angle view · normalized vectors</span></div>
+      <div class="vl-stage"><canvas id="vl-canvas" aria-hidden="true"></canvas><span class="vl-axis">Scatter plot · demo data points</span></div>
       <div class="vl-metrics">
-        <div class="vl-card"><div class="vl-label">↔ Unit-vector distance</div><div class="vl-value" id="vl-distance">—</div></div>
+        <div class="vl-card"><div class="vl-label">↔ Vector distance</div><div class="vl-value" id="vl-distance">—</div></div>
         <div class="vl-card"><div class="vl-label">Cosine similarity</div><div class="vl-value" id="vl-cosine">—</div></div>
       </div>
-      <div class="vl-match"><b>Target vector</b> · <span id="vl-match">Waiting for query</span></div>
+      <div class="vl-match"><b>Vector pairs</b> · <span id="vl-match">Waiting for query</span></div>
     </div>
     <div class="vl-track"><div class="vl-progress" id="vl-progress"></div></div>
     <div class="vl-footer"><button type="button" id="vl-skip">Skip loading</button><span class="vl-credit"><span id="vl-credit"></span><i class="vl-caret"></i></span></div>

@@ -27,12 +27,12 @@ import {createVectorDemo,drawVectorCanvas} from './vector-demo.js';
   }
   function draw(now){
     if(finished)return;
-    const elapsed=Math.max(0,now-started),frame=demo.frame(elapsed,reduced);
+    const elapsed=Math.max(0,now-started),frame=demo.frame(elapsed,reduced,width/height);
     query.textContent=frame.typed;
-    status.textContent=!frame.complete?'Typing':frame.progress<1?'Drawing':'Matched';
-    match.textContent=frame.complete?frame.best.point.word:'Waiting for query';
-    distance.textContent=frame.complete?frame.comparison.distance.toFixed(3):'—';
-    cosine.textContent=frame.complete?frame.comparison.cosine.toFixed(4):'—';
+    status.textContent=!frame.complete?'Typing':frame.aProgress<1?'Drawing A':frame.bProgress<1?'Drawing B':'Compared';
+    match.textContent=frame.complete?'A: P'+frame.pair.a0.id+' → P'+frame.pair.a1.id+' · B: P'+frame.pair.b0.id+' → P'+frame.pair.b1.id:'Waiting for query';
+    distance.textContent=frame.distance!==null?frame.distance.toFixed(3):'—';
+    cosine.textContent=frame.cosine!==null?frame.cosine.toFixed(4)+' · '+(frame.angle*180/Math.PI).toFixed(0)+'°':'—';
     credit.textContent='Made By Om Aman'.slice(0,reduced?15:Math.max(0,Math.floor((elapsed-250)/90)));
     progress.style.width=Math.min(100,elapsed/65)+'%';
     drawVectorCanvas(ctx,width,height,demo.points,frame);

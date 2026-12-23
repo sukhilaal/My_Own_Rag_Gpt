@@ -1,4 +1,4 @@
-import {WebGLRenderer,Scene,PerspectiveCamera,Group,BufferGeometry,Float32BufferAttribute,Points,PointsMaterial,CanvasTexture,Line,LineBasicMaterial,Mesh,MeshBasicMaterial,ConeGeometry,CylinderGeometry,SphereGeometry,Vector3} from '/vendor/three.module.js';
+import {WebGLRenderer,Scene,OrthographicCamera,Group,BufferGeometry,Float32BufferAttribute,Points,PointsMaterial,CanvasTexture,Mesh,MeshBasicMaterial,ConeGeometry,CylinderGeometry,Vector3,Sprite,SpriteMaterial} from '/vendor/three.module.js';
 import {createVectorDemo,drawVectorCanvas} from './vector-demo.js';
 
 const stage=document.querySelector('.hero-stage'),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -17,62 +17,77 @@ document.querySelectorAll('[data-workspace]').forEach(button=>button.addEventLis
 }));
 const query=document.getElementById('hero-query'),match=document.getElementById('hero-match'),similarity=document.getElementById('hero-similarity');
 const canvas=document.getElementById('hero-canvas'),fallbackCanvas=document.getElementById('hero-fallback-canvas');
-let renderer,scene,camera,field,arrowA,arrowB,arc,fallback,fw=1,fh=1;
-let visible=true,targetX=0,targetY=0,heroStarted=null,lastText='',lastTitleCount=-1;
-const up=new Vector3(0,1,0),origin=new Vector3(-.68,-.49,0),length=1.65;
-function makeArrow(color){
-  const group=new Group(),shaft=new Mesh(new CylinderGeometry(.032,.032,1,16),new MeshBasicMaterial({color}));
-  const head=new Mesh(new ConeGeometry(.12,.26,20),new MeshBasicMaterial({color}));
-  group.add(shaft,head);group.position.copy(origin);
-  return {group,shaft,head};
+let renderer,scene,camera,field,arrowA,arrowB,fallback,fw=1,fh=1,aspect=1;
+let visible=true,heroStarted=null,lastText='',lastTitleCount=-1,tilt=0;
+const up=new Vector3(0,1,0);
+function makeArrow(color,label){
+  const group=new Group(),shaft=new Mesh(new CylinderGeometry(.014,.014,1,16),new MeshBasicMaterial({color}));
+  const head=new Mesh(new ConeGeometry(.052,.12,20),new MeshBasicMaterial({color}));
+  const tag=document.createElement('canvas');tag.width=64;tag.height=64;
+  const ctx=tag.getContext('2d');ctx.fillStyle='#'+color.toString(16).padStart(6,'0');
+  ctx.font='bold 40px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,32,32);
+  const sprite=new Sprite(new SpriteMaterial({map:new CanvasTexture(tag),transparent:true,depthTest:false}));
+  sprite.scale.set(.17,.17,1);group.add(shaft,head);field.add(group,sprite);
+  return {group,shaft,head,sprite};
 }
-function setArrow(arrow,angle,amount){
-  const len=length*amount,direction=new Vector3(Math.cos(angle),Math.sin(angle),0);
-  const headLength=Math.min(.26,len*.3),shaftLength=Math.max(.001,len-headLength*.75);
-  arrow.group.visible=len>.01;arrow.group.quaternion.setFromUnitVectors(up,direction);
-  arrow.shaft.scale.y=shaftLength;arrow.shaft.position.y=shaftLength/2;
-  arrow.head.position.y=len-headLength/2;arrow.head.scale.setScalar(Math.min(1,len/.3));
+function world(p){return new Vector3(p.x*aspect*.88,p.y*.88,0);}
+function setArrow(arrow,start,end,progress){
+  arrow.group.visible=arrow.sprite.visible=progress>0;
+  if(progress<=0)return;
+  const a=world(start),b=world(end),dir=b.clone().sub(a),len=dir.length();
+  if(len<.001){arrow.group.visible=arrow.sprite.visible=false;return;}
+  dir.normalize();
+  const head=Math.min(.12,len*.3),shaft=Math.max(.001,len-head*.7);
+  arrow.group.position.copy(a);arrow.group.quaternion.setFromUnitVectors(up,dir);
+  arrow.shaft.scale.y=shaft;arrow.shaft.position.y=shaft/2;
+  arrow.head.scale.setScalar(Math.min(1,len/.15));arrow.head.position.y=len-head/2;
+  arrow.sprite.position.copy(b).add(new Vector3(.07,.07,.01));
 }
 function resize(){
   if(renderer&&camera){
     const r=canvas.getBoundingClientRect();
     if(r.width&&r.height){
-      renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;
-      camera.position.z=camera.aspect<1?6.5:5.6;camera.updateProjectionMatrix();
+      aspect=r.width/r.height;renderer.setSize(r.width,r.height,false);
+      camera.left=-aspect;camera.right=aspect;camera.top=1;camera.bottom=-1;camera.updateProjectionMatrix();
     }
   }
   if(fallback){
     const r=fallbackCanvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
-    fw=Math.max(1,r.width);fh=Math.max(1,r.height);fallbackCanvas.width=fw*dpr;fallbackCanvas.height=fh*dpr;
-    fallback.setTransform(dpr,0,0,dpr,0,0);
+    fw=Math.max(1,r.width);fh=Math.max(1,r.height);aspect=fw/fh;
+    fallbackCanvas.width=fw*dpr;fallbackCanvas.height=fh*dpr;fallback.setTransform(dpr,0,0,dpr,0,0);
   }
 }
 try{
   renderer=new WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-  scene=new Scene();camera=new PerspectiveCamera(38,1,.1,100);field=new Group();scene.add(field);
+  scene=new Scene();camera=new OrthographicCamera(-1,1,1,-1,.1,100);camera.position.z=5;
+  field=new Group();scene.add(field);
   const coords=[];
-  demo.points.forEach(p=>coords.push(p.v[0]*2.1,p.v[1]*1.5,(p.v[8]+p.v[9])*1.2));
+  demo.points.forEach(p=>coords.push(p.x,p.y,0));
   const geo=new BufferGeometry();geo.setAttribute('position',new Float32BufferAttribute(coords,3));
   const dot=document.createElement('canvas');dot.width=32;dot.height=32;
   const ctx=dot.getContext('2d'),gradient=ctx.createRadialGradient(16,16,2,16,16,16);
-  gradient.addColorStop(0,'#fff');gradient.addColorStop(.4,'rgba(255,255,255,.9)');gradient.addColorStop(1,'rgba(255,255,255,0)');
+  gradient.addColorStop(0,'#fff');gradient.addColorStop(.4,'rgba(255,255,255,.95)');gradient.addColorStop(1,'rgba(255,255,255,0)');
   ctx.fillStyle=gradient;ctx.fillRect(0,0,32,32);
-  field.add(new Points(geo,new PointsMaterial({color:0xffffff,size:.045,map:new CanvasTexture(dot),transparent:true,depthWrite:false,opacity:.45})));
-  arrowA=makeArrow(0xffc18a);arrowB=makeArrow(0xff7624);field.add(arrowA.group,arrowB.group);
-  const originDot=new Mesh(new SphereGeometry(.055,16,12),new MeshBasicMaterial({color:0xffffff}));
-  originDot.position.copy(origin);field.add(originDot);
-  const arcGeo=new BufferGeometry();
-  arcGeo.setAttribute('position',new Float32BufferAttribute(new Float32Array(49*3),3));
-  arc=new Line(arcGeo,new LineBasicMaterial({color:0xff9b53}));field.add(arc);
+  const cloud=new Points(geo,new PointsMaterial({color:0xffffff,size:3.8,sizeAttenuation:false,map:new CanvasTexture(dot),transparent:true,depthWrite:false,opacity:.8}));
+  field.add(cloud);
+  // The cloud shares the same aspect correction as the arrows.
+  cloud.scale.set(aspect*.88,.88,1);
+  arrowA=makeArrow(0xffc18a,'A');arrowB=makeArrow(0xff7624,'B');
   stage.classList.add('is-ready');
 }catch(_){
   renderer=null;stage.classList.add('use-canvas');fallback=fallbackCanvas.getContext('2d');
 }
-resize();new ResizeObserver(resize).observe(stage);
+resize();
+if(renderer&&field){
+  field.children[0].scale.set(aspect*.88,.88,1);
+}
+new ResizeObserver(()=>{
+  resize();if(renderer&&field)field.children[0].scale.set(aspect*.88,.88,1);
+}).observe(stage);
 stage.addEventListener('pointermove',e=>{
-  const r=stage.getBoundingClientRect();targetX=(e.clientY-r.top-r.height/2)/r.height*.13;targetY=(e.clientX-r.left-r.width/2)/r.width*.17;
+  const r=stage.getBoundingClientRect();tilt=(e.clientX-r.left-r.width/2)/r.width*.035;
 });
-stage.addEventListener('pointerleave',()=>{targetX=0;targetY=0;});
+stage.addEventListener('pointerleave',()=>{tilt=0;});
 new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;}).observe(stage);
 function startHero(){
   if(heroStarted!==null)return;
@@ -90,7 +105,7 @@ if(loader&&!loader.classList.contains('vl-done')){
 function tick(time){
   if(lenis)lenis.raf(time);
   if(heroStarted!==null){
-    const elapsed=Math.max(0,time-heroStarted),frame=demo.frame(elapsed,reduced);
+    const elapsed=Math.max(0,time-heroStarted),frame=demo.frame(elapsed,reduced,aspect);
     if(!reduced){
       const one='Explore your',two='vector space.',count=Math.floor(elapsed/42);
       if(count!==lastTitleCount&&count<=one.length+two.length+15){
@@ -101,24 +116,17 @@ function tick(time){
       }
     }
     if(frame.typed!==lastText){
-      query.textContent=frame.typed;match.textContent=frame.complete?'B target: '+frame.best.point.word:'Typing query';
+      query.textContent=frame.typed;
+      match.textContent=frame.complete?'A P'+frame.pair.a0.id+'→P'+frame.pair.a1.id+' · B P'+frame.pair.b0.id+'→P'+frame.pair.b1.id:'Typing query';
       lastText=frame.typed;
     }
-    if(frame.complete){
-      similarity.textContent='cos '+frame.comparison.cosine.toFixed(3)+' · '+(frame.comparison.angle*180/Math.PI).toFixed(0)+'°';
-    }else similarity.textContent='—';
+    similarity.textContent=frame.cosine!==null?'cos '+frame.cosine.toFixed(3)+' · '+(frame.angle*180/Math.PI).toFixed(0)+'°':'—';
     if(visible&&renderer){
-      field.rotation.x+=(targetX-field.rotation.x)*.05;field.rotation.y+=(targetY-field.rotation.y)*.05;
-      const grow=Math.min(1,frame.progress*4),angle=frame.comparison.angle;
-      arrowA.group.visible=arrowB.group.visible=arc.visible=frame.complete&&grow>0;
-      if(frame.complete&&grow>0){
-        setArrow(arrowA,0,grow);setArrow(arrowB,angle,grow);
-        const attr=arc.geometry.getAttribute('position'),radius=.39*grow;
-        for(let i=0;i<49;i++){
-          const t=angle*i/48;attr.setXYZ(i,origin.x+radius*Math.cos(t),origin.y+radius*Math.sin(t),.01);
-        }
-        attr.needsUpdate=true;arc.geometry.computeBoundingSphere();
-      }
+      field.rotation.z+=(tilt-field.rotation.z)*.05;
+      if(frame.complete){
+        setArrow(arrowA,frame.pair.a0,frame.endA,frame.aProgress);
+        setArrow(arrowB,frame.pair.b0,frame.endB,frame.bProgress);
+      }else{arrowA.group.visible=arrowA.sprite.visible=arrowB.group.visible=arrowB.sprite.visible=false;}
       renderer.render(scene,camera);
     }else if(visible&&fallback)drawVectorCanvas(fallback,fw,fh,demo.points,frame);
   }
