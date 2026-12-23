@@ -156,8 +156,138 @@ button {
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 </style>
+<style id="vector-loader-style">
+#vector-loader{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:clamp(16px,4vw,52px);background:radial-gradient(ellipse at 50% 30%,#18233f 0%,#0a1021 49%,#050914 100%);color:#e4edff;font-family:'Fira Code',Consolas,monospace;opacity:1;transition:opacity .55s ease,visibility .55s ease;overflow:auto}
+#vector-loader.vl-done{opacity:0;visibility:hidden;pointer-events:none}
+#vector-loader *{box-sizing:border-box}
+#vector-loader .vl-shell{width:min(960px,100%);margin:auto}
+#vector-loader .vl-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;color:#91a6c9;font-size:clamp(9px,1.5vw,12px);letter-spacing:.15em;text-transform:uppercase}
+#vector-loader .vl-brand{display:flex;align-items:center;gap:10px;color:#dce9ff;font-weight:600}
+#vector-loader .vl-icon{width:28px;height:28px;display:grid;place-items:center;border:1px solid #3c527c;border-radius:8px;background:#142541}
+#vector-loader .vl-live{display:flex;align-items:center;gap:8px}
+#vector-loader .vl-live:before{content:'';width:7px;height:7px;border-radius:50%;background:#50e6ca;box-shadow:0 0 14px #50e6ca;animation:vl-pulse 1.4s infinite}
+#vector-loader .vl-panel{border:1px solid #283959;border-radius:20px;overflow:hidden;background:rgba(9,17,34,.84);box-shadow:0 25px 90px #0008,0 0 48px #354b9c21}
+#vector-loader .vl-heading{padding:clamp(18px,3vw,30px) clamp(18px,3vw,30px) 14px}
+#vector-loader .vl-eyebrow{font-size:10px;letter-spacing:.19em;color:#62e5d0;text-transform:uppercase;margin-bottom:8px}
+#vector-loader h2{font:600 clamp(23px,4.2vw,43px)/1.15 'Fira Code',Consolas,monospace;letter-spacing:-.055em;margin:0;color:#f0f5ff}
+#vector-loader .vl-sub{font-size:clamp(10px,1.5vw,13px);color:#9aaccb;margin:9px 0 0;line-height:1.5}
+#vector-loader .vl-stage{position:relative;margin:0 clamp(12px,2vw,22px);height:clamp(190px,36vh,370px);border:1px solid #263956;border-radius:12px;overflow:hidden;background-color:#080f20;background-image:linear-gradient(#30446436 1px,transparent 1px),linear-gradient(90deg,#30446436 1px,transparent 1px);background-size:26px 26px}
+#vector-loader canvas{display:block;width:100%;height:100%}
+#vector-loader .vl-axis{position:absolute;bottom:8px;left:12px;font-size:9px;letter-spacing:.1em;color:#738aac;pointer-events:none}
+#vector-loader .vl-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px clamp(12px,2vw,22px) 18px}
+#vector-loader .vl-card{min-width:0;border:1px solid #263956;border-radius:11px;background:#101b30;padding:12px 15px}
+#vector-loader .vl-label{color:#9badd0;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+#vector-loader .vl-value{margin-top:5px;font-size:clamp(20px,3vw,30px);font-weight:600;color:#5ce6d1;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+#vector-loader .vl-card:nth-child(2) .vl-value{color:#b4a2ff}
+#vector-loader .vl-vectors{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 clamp(12px,2vw,22px) 20px}
+#vector-loader .vl-vector{min-width:0;color:#96a9cb;font-size:clamp(9px,1.3vw,12px);line-height:1.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vector-loader .vl-vector b{color:#5ce6d1;margin-right:6px}
+#vector-loader .vl-vector:nth-child(2) b{color:#b4a2ff}
+#vector-loader .vl-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:19px;color:#95a7c6;font-size:clamp(11px,1.6vw,14px)}
+#vector-loader .vl-credit{color:#e1ebff;font-weight:600}
+#vector-loader .vl-caret{display:inline-block;width:2px;height:1.1em;background:#65e9d3;vertical-align:middle;margin-left:4px;animation:vl-blink .8s step-end infinite}
+#vector-loader .vl-track{height:3px;border-radius:5px;overflow:hidden;background:#1b2942;margin-top:16px}
+#vector-loader .vl-progress{height:100%;width:0;background:linear-gradient(90deg,#52e6d0,#9d87ff);border-radius:5px}
+@keyframes vl-pulse{50%{opacity:.45}}
+@keyframes vl-blink{50%{opacity:0}}
+@media(max-width:520px){#vector-loader .vl-top{letter-spacing:.06em}#vector-loader .vl-card{padding:10px}#vector-loader .vl-footer{align-items:flex-start;flex-direction:column}#vector-loader .vl-vectors{grid-template-columns:1fr;gap:2px}}
+@media(prefers-reduced-motion:reduce){#vector-loader *,#vector-loader{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
+<div id="vector-loader" role="status" aria-label="Loading My Own RAG GPT">
+  <div class="vl-shell">
+    <div class="vl-top">
+      <div class="vl-brand"><span class="vl-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 17 12 5l7 12H5Z" stroke="#60e7d0" stroke-width="1.5"/><circle cx="12" cy="5" r="2.5" fill="#b4a2ff"/><circle cx="5" cy="17" r="2.5" fill="#60e7d0"/><circle cx="19" cy="17" r="2.5" fill="#60e7d0"/></svg></span> My Own RAG GPT</div>
+      <div class="vl-live">Vector engine</div>
+    </div>
+    <div class="vl-panel">
+      <div class="vl-heading">
+        <div class="vl-eyebrow">Embedding space / 16D</div>
+        <h2>Initializing vectors<span style="color:#62e5d0">.</span></h2>
+        <p class="vl-sub">Projecting embeddings and measuring similarity in real time.</p>
+      </div>
+      <div class="vl-stage"><canvas id="vl-canvas" aria-hidden="true"></canvas><span class="vl-axis">2D projection · X / Y</span></div>
+      <div class="vl-metrics">
+        <div class="vl-card"><div class="vl-label">↔ Euclidean distance</div><div id="vl-distance" class="vl-value">—</div></div>
+        <div class="vl-card"><div class="vl-label">Cosine similarity</div><div id="vl-cosine" class="vl-value">—</div></div>
+      </div>
+      <div class="vl-vectors">
+        <div class="vl-vector"><b>A</b><span id="vl-a">[ ]</span></div>
+        <div class="vl-vector"><b>B</b><span id="vl-b">[ ]</span></div>
+      </div>
+    </div>
+    <div class="vl-track"><div class="vl-progress" id="vl-progress"></div></div>
+    <div class="vl-footer"><span>Preparing workspace</span><span class="vl-credit"><span id="vl-credit"></span><i class="vl-caret"></i></span></div>
+  </div>
+</div>
+<script>
+(function(){
+  var overlay=document.getElementById('vector-loader'),canvas=document.getElementById('vl-canvas');
+  if(!overlay||!canvas)return;
+  var ctx=canvas.getContext('2d'),reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var started=performance.now(),seed=71,w=0,h=0,ratio=1,frame=0,finished=false,ready=document.readyState==='complete';
+  var distanceEl=document.getElementById('vl-distance'),cosEl=document.getElementById('vl-cosine');
+  var aEl=document.getElementById('vl-a'),bEl=document.getElementById('vl-b'),credit=document.getElementById('vl-credit');
+  var progress=document.getElementById('vl-progress'),signature='Made By Om Aman';
+  function rnd(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
+  var points=Array.from({length:100},function(_,i){
+    var angle=rnd()*Math.PI*2,r=Math.sqrt(rnd())*.88;
+    var v=Array.from({length:16},function(){return (rnd()-.5)*1.4});
+    v[0]=Math.cos(angle)*r;v[1]=Math.sin(angle)*r;
+    return {base:v,phase:rnd()*6.28,color:i%3===0?'#ac99ff':'#55d8c9'};
+  });
+  function resize(){
+    var rect=canvas.getBoundingClientRect();w=Math.max(1,rect.width);h=Math.max(1,rect.height);
+    ratio=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+  }
+  function vector(p,t){
+    return p.base.map(function(v,j){return v+Math.sin(t*.0012+p.phase+j*.65)*.025});
+  }
+  function screen(v){return {x:20+(v[0]+1)*.5*(w-40),y:16+(1-v[1])*.5*(h-32)}}
+  function arrow(x,y,angle,color){
+    ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x,y);
+    ctx.lineTo(x-8*Math.cos(angle-.5),y-8*Math.sin(angle-.5));
+    ctx.lineTo(x-8*Math.cos(angle+.5),y-8*Math.sin(angle+.5));ctx.closePath();ctx.fill();
+  }
+  function highlight(p,label,color){
+    ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(p.x,p.y,9,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x,p.y,4.5,0,Math.PI*2);ctx.fill();
+    ctx.font='600 12px Consolas,monospace';ctx.fillText(label,Math.min(w-14,p.x+12),Math.max(13,p.y-10));
+  }
+  function draw(now){
+    if(finished)return;
+    var elapsed=now-started,t=reduce?0:elapsed;
+    ctx.clearRect(0,0,w,h);
+    var vectors=points.map(function(p){return vector(p,t)}),positions=vectors.map(screen);
+    for(var i=0;i<positions.length;i++){
+      var p=positions[i];ctx.globalAlpha=.42+(i%4)*.13;ctx.fillStyle=points[i].color;
+      ctx.beginPath();ctx.arc(p.x,p.y,1.4+(i%3)*.45,0,Math.PI*2);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    var pairs=[[8,43],[19,67],[31,82],[12,75],[24,91]];
+    var pair=pairs[Math.floor(elapsed/2200)%pairs.length],a=positions[pair[0]],b=positions[pair[1]];
+    var av=vectors[pair[0]],bv=vectors[pair[1]],dot=0,aa=0,bb=0,ds=0;
+    for(var j=0;j<16;j++){dot+=av[j]*bv[j];aa+=av[j]*av[j];bb+=bv[j]*bv[j];ds+=Math.pow(av[j]-bv[j],2)}
+    var dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len,ang=Math.atan2(dy,dx);
+    ctx.save();ctx.strokeStyle='#70e8d4';ctx.lineWidth=1.5;ctx.shadowColor='#51d9c6';ctx.shadowBlur=9;
+    ctx.beginPath();ctx.moveTo(a.x+ux*11,a.y+uy*11);ctx.lineTo(b.x-ux*11,b.y-uy*11);ctx.stroke();
+    arrow(b.x-ux*11,b.y-uy*11,ang,'#70e8d4');arrow(a.x+ux*11,a.y+uy*11,ang+Math.PI,'#70e8d4');ctx.restore();
+    highlight(a,'A','#5ce6d1');highlight(b,'B','#b4a2ff');
+    distanceEl.textContent=Math.sqrt(ds).toFixed(3);
+    cosEl.textContent=(dot/(Math.sqrt(aa*bb)||1)).toFixed(4);
+    function preview(v){return '['+v.slice(0,4).map(function(n){return n.toFixed(2)}).join(', ')+', …]'}
+    aEl.textContent=preview(av);bEl.textContent=preview(bv);
+    credit.textContent=signature.slice(0,reduce?signature.length:Math.max(0,Math.floor((elapsed-450)/105)));
+    progress.style.width=Math.min(100,elapsed/42)+'%';
+    if((ready&&elapsed>=(reduce?700:4200))||elapsed>=8500){finished=true;overlay.classList.add('vl-done');setTimeout(function(){overlay.remove()},reduce?0:600);window.removeEventListener('resize',resize);return}
+    frame=requestAnimationFrame(draw);
+  }
+  window.addEventListener('load',function(){ready=true},{once:true});
+  window.addEventListener('resize',resize);resize();frame=requestAnimationFrame(draw);
+})();
+</script>
 
 <header>
   <h1>VectorDB · Om Aman Srivastava</h1>
