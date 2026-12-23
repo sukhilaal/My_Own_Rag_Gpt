@@ -4,6 +4,8 @@ import handler from '../api/index.js';
 const html=await readFile(new URL('../index.html',import.meta.url));
 const files={
   '/assets/app.css':['../assets/app.css','text/css'],
+  '/assets/vector-demo.js':['../assets/vector-demo.js','text/javascript'],
+  '/assets/loader.js':['../assets/loader.js','text/javascript'],
   '/assets/visual.js':['../assets/visual.js','text/javascript'],
   '/vendor/three.module.js':['../node_modules/three/build/three.module.js','text/javascript'],
   '/vendor/lenis.mjs':['../node_modules/lenis/dist/lenis.mjs','text/javascript']
