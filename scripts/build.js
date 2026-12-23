@@ -1,6 +1,10 @@
-import {mkdir, copyFile, readFile, writeFile} from 'node:fs/promises';
-await mkdir('public', {recursive:true});
+import {mkdir,copyFile,readFile,writeFile} from 'node:fs/promises';
+await mkdir('public/assets',{recursive:true});
+await mkdir('public/vendor',{recursive:true});
+for(const file of ['app.css','visual.js'])await copyFile('assets/'+file,'public/assets/'+file);
+await copyFile('node_modules/three/build/three.module.js','public/vendor/three.module.js');
+await copyFile('node_modules/lenis/dist/lenis.mjs','public/vendor/lenis.mjs');
 await copyFile('index.html','public/index.html');
 await copyFile('lib/engine.js','public/engine.js');
-const demo = JSON.parse((await readFile('lib/demo.json','utf8')).replace(/^\uFEFF/,''));
+const demo=JSON.parse((await readFile('lib/demo.json','utf8')).replace(/^\uFEFF/,''));
 await writeFile('public/demo.json',JSON.stringify(demo));

@@ -15,8 +15,13 @@
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 ![Ollama](https://img.shields.io/badge/Ollama_Optional-555555?style=for-the-badge)
 
+![Three.js](https://img.shields.io/badge/Three.js-222222?style=for-the-badge&logo=threedotjs&logoColor=white)
+![Lenis](https://img.shields.io/badge/Lenis-FF812C?style=for-the-badge)
+
 ## What you can do
 
+- View an animated vector loading screen with live distance and cosine similarity.
+- Explore a black and orange interface with a Three.js vector field and Lenis smooth scrolling.
 - Search 20 sample 16-dimensional vectors using HNSW, KD-tree, or brute force.
 - Compare cosine, Euclidean, and Manhattan distances and inspect search timings.
 - Explore the PCA scatter plot and HNSW layer statistics.

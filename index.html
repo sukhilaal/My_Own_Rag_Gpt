@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>VectorDB — HNSW + RAG</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<title>My Own RAG GPT</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -193,6 +196,7 @@ button {
 @media(max-width:520px){#vector-loader .vl-top{letter-spacing:.06em}#vector-loader .vl-card{padding:10px}#vector-loader .vl-footer{align-items:flex-start;flex-direction:column}#vector-loader .vl-vectors{grid-template-columns:1fr;gap:2px}}
 @media(prefers-reduced-motion:reduce){#vector-loader *,#vector-loader{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="/assets/app.css">
 </head>
 <body>
 <div id="vector-loader" role="status" aria-label="Loading My Own RAG GPT">
@@ -289,19 +293,47 @@ button {
 })();
 </script>
 
-<header>
-  <h1>VectorDB · Om Aman Srivastava</h1>
-  <span class="badge hl">HNSW</span>
-  <span class="badge">KD-TREE</span>
-  <span class="badge">BRUTE FORCE</span>
-  <span class="badge" id="ollamaBadge">OLLAMA…</span>
-  <span id="statsLabel">loading…</span> <button class="del" onclick="resetWorkspace()">Reset workspace</button>
+<header class="site-header">
+  <div class="site-brand">
+    <span class="brand-mark" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none"><path d="M3 16.5 8 7l4 7 4-9 5 11.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3" cy="16.5" r="1.5" fill="currentColor"/><circle cx="21" cy="16.5" r="1.5" fill="currentColor"/></svg></span>
+    <h1 class="brand-name">My Own RAG GPT</h1>
+  </div>
+  <nav class="site-nav" aria-label="Workspace navigation">
+    <button type="button" data-workspace="search">Search</button>
+    <button type="button" data-workspace="docs">Documents</button>
+    <button type="button" data-workspace="rag">Ask AI</button>
+  </nav>
+  <span class="badge" id="ollamaBadge">AI</span>
+  <span id="statsLabel" hidden>Loading</span>
+  <button class="del" type="button" onclick="resetWorkspace()">Reset</button>
 </header>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <span class="hero-eyebrow">Vector intelligence</span>
+    <h2 id="hero-title">Explore your<br><em>vector space.</em></h2>
+    <p>Search embeddings, compare retrieval algorithms, and ask questions about your documents in one interactive workspace.</p>
+    <div class="hero-actions">
+      <button type="button" class="hero-primary" data-workspace="workspace">Open workspace ↘</button>
+      <button type="button" class="hero-secondary" data-workspace="rag">Ask AI ↗</button>
+    </div>
+  </div>
+  <div class="hero-stage" aria-hidden="true">
+    <div class="hero-fallback"></div>
+    <canvas id="hero-canvas"></canvas>
+    <span class="stage-label top">01 / Vector field</span>
+    <span class="stage-label bottom">3D projection</span>
+  </div>
+</section>
 
-<div class="layout">
+<main class="workspace" id="workspace">
+  <div class="workspace-heading">
+    <div><span class="workspace-eyebrow">Interactive tools</span><h2>Vector workspace</h2></div>
+    <p>Search, inspect and retrieve from your current browser workspace.</p>
+  </div>
+  <div class="layout">
 
   <!-- ══ LEFT PANEL ══ -->
-  <div class="left-panel">
+  <div class="left-panel" data-lenis-prevent>
     <div>
       <div class="sec">Query (Demo Vectors)</div>
       <div style="display:flex;flex-direction:column;gap:6px">
@@ -363,7 +395,7 @@ button {
   <div class="center-panel"><canvas id="scatter"></canvas></div>
 
   <!-- ══ RIGHT PANEL: TABS ══ -->
-  <div class="right-panel">
+  <div class="right-panel" data-lenis-prevent>
     <div class="tabs">
       <div class="tab on"  onclick="switchTab('search')">SEARCH</div>
       <div class="tab"     onclick="switchTab('docs')">DOCUMENTS</div>
@@ -409,7 +441,7 @@ button {
         <div class="sec">Insert Document</div>
         <div style="display:flex;flex-direction:column;gap:8px">
           <input type="text" id="docTitle" placeholder="Document title / topic…" />
-          <textarea id="docText" placeholder="Paste your notes, textbook excerpt, lecture content…&#10;&#10;Long text is automatically split into overlapping chunks and each chunk gets its own real embedding via Ollama's nomic-embed-text model."></textarea>
+          <textarea id="docText" placeholder="Paste your notes, textbook excerpt, lecture content…&#10;&#10;Long text is automatically split into overlapping chunks and each chunk gets its own embedding from the configured provider."></textarea>
           <button class="btn-g" id="insertDocBtn" onclick="insertDocument()">⚡ EMBED &amp; INSERT</button>
           <div id="insertStatus" style="font-size:11px;color:var(--muted)"></div>
         </div>
@@ -436,7 +468,7 @@ button {
             </select>
             <button class="btn-g" id="askBtn" onclick="askAI()" style="flex:1">🤖 ASK AI</button>
           </div>
-          <div style="font-size:10px;color:var(--muted)">Uses your inserted documents as context. Answers come from the local LLM.</div>
+          <div style="font-size:10px;color:var(--muted)">Uses your inserted documents as context. Answers use the configured provider or local extractive mode.</div>
         </div>
       </div>
       <div>
@@ -449,6 +481,7 @@ button {
 
   </div><!-- end right-panel -->
 </div><!-- end layout -->
+</main>
 
 <div id="tip"></div>
 
@@ -476,9 +509,9 @@ function resetWorkspace() {
   }
 }
 const DIMS = 16;
-const COL  = { cs:'#00d9ff', math:'#b388ff', food:'#ffb74d', sports:'#69f0ae', doc:'#a6e3a1', default:'#90a4ae' };
-const DIM_COL = ['#00d9ff','#00d9ff','#00d9ff','#00d9ff','#b388ff','#b388ff','#b388ff','#b388ff',
-                 '#ffb74d','#ffb74d','#ffb74d','#ffb74d','#69f0ae','#69f0ae','#69f0ae','#69f0ae'];
+const COL  = { cs:'#ff8735', math:'#ffd096', food:'#e86122', sports:'#eaa84e', doc:'#ffad72', default:'#ad9988' };
+const DIM_COL = ['#ff8735','#ff8735','#ff8735','#ff8735','#ffd096','#ffd096','#ffd096','#ffd096',
+                 '#e86122','#e86122','#e86122','#e86122','#eaa84e','#eaa84e','#eaa84e','#eaa84e'];
 
 // ════════════════════════════════════════════════════════════
 //  STATE
@@ -575,17 +608,17 @@ function w2c(wx,wy) {
 
 function drawFrame() {
   ctx.clearRect(0,0,sc.width,sc.height);
-  ctx.fillStyle='#07070f'; ctx.fillRect(0,0,sc.width,sc.height);
-  ctx.strokeStyle='#0e0e1e'; ctx.lineWidth=1;
+  ctx.fillStyle='#0e0b09'; ctx.fillRect(0,0,sc.width,sc.height);
+  ctx.strokeStyle='#2c211a'; ctx.lineWidth=1;
   for (let i=0;i<=8;i++) {
     const tx=70+(i/8)*(sc.width-140),ty=70+(i/8)*(sc.height-140);
     ctx.beginPath();ctx.moveTo(tx,70);ctx.lineTo(tx,sc.height-70);ctx.stroke();
     ctx.beginPath();ctx.moveTo(70,ty);ctx.lineTo(sc.width-70,ty);ctx.stroke();
   }
-  ctx.fillStyle='#1a1a38'; ctx.font='11px Fira Code,monospace';
+  ctx.fillStyle='#79604c'; ctx.font='11px Fira Code,monospace';
   ctx.fillText('PC₁ →',sc.width/2-40,sc.height-18);
   ctx.save();ctx.translate(18,sc.height/2+50);ctx.rotate(-Math.PI/2);ctx.fillText('PC₂ →',0,0);ctx.restore();
-  ctx.fillStyle='#151530'; ctx.font='12px Fira Code,monospace';
+  ctx.fillStyle='#a28b78'; ctx.font='12px Fira Code,monospace';
   ctx.fillText('2D PCA Projection  ·  Semantic Space',80,28);
 
   if (queryPt && hitIds.size>0) {
@@ -593,7 +626,7 @@ function drawFrame() {
     for (const pt of pcaPoints) {
       if (!hitIds.has(pt.item.id)) continue;
       const [px,py]=w2c(pt.x,pt.y);
-      ctx.strokeStyle='rgba(108,99,255,0.18)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+      ctx.strokeStyle='rgba(255,125,40,0.35)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
       ctx.beginPath();ctx.moveTo(qx,qy);ctx.lineTo(px,py);ctx.stroke();
       ctx.setLineDash([]);
     }
@@ -626,7 +659,7 @@ function drawFrame() {
     ctx.fillStyle='#aaaacc';ctx.font='10px Fira Code,monospace';ctx.fillText('query',qx+16,qy+4);
   }
   if (!pcaPoints.length) {
-    ctx.fillStyle='#1a1a38';ctx.font='13px Fira Code,monospace';ctx.textAlign='center';
+    ctx.fillStyle='#79604c';ctx.font='13px Fira Code,monospace';ctx.textAlign='center';
     ctx.fillText('Connecting to VectorDB…',sc.width/2,sc.height/2);ctx.textAlign='left';
   }
   pulse+=0.05;
@@ -720,7 +753,7 @@ function renderResults(results) {
 function drawVecChart(emb) {
   const vc=document.getElementById('vecCvs'),W=vc.parentElement.clientWidth;
   vc.width=W;const vx=vc.getContext('2d');
-  vx.clearRect(0,0,W,76);vx.fillStyle='#07070f';vx.fillRect(0,0,W,76);
+  vx.clearRect(0,0,W,76);vx.fillStyle='#0e0b09';vx.fillRect(0,0,W,76);
   const bw=(W-4)/DIMS;
   for (let i=0;i<DIMS;i++){
     const h=emb[i]*58,x=2+i*bw,col=DIM_COL[i];
@@ -744,7 +777,7 @@ async function runBenchmark() {
     document.getElementById('benchBars').innerHTML=[
       {lbl:'Brute Force',us:d.bruteforceUs,col:'#f38ba8'},
       {lbl:'KD-Tree',    us:d.kdtreeUs,    col:'#89dceb'},
-      {lbl:'HNSW',       us:d.hnswUs,      col:'#b388ff'},
+      {lbl:'HNSW',       us:d.hnswUs,      col:'#ffd096'},
     ].map(({lbl,us,col})=>{
       const pct=Math.max((us/mx)*100,2),disp=us<1000?us+' μs':(us/1000).toFixed(2)+' ms';
       return `<div class="brow"><div class="blabel"><span style="color:${col}">${lbl}</span><span style="color:var(--muted)">${disp}</span></div><div class="btrack"><div class="bfill" style="width:${pct}%;background:${col}"></div></div></div>`;
@@ -987,6 +1020,7 @@ resize(); drawFrame();
 loadItems().then(loadHNSW);
 checkOllamaStatus();
 </script>
-<footer style="padding:10px 18px;color:var(--muted);font-size:11px">Owner · Om Aman Srivastava · Workspace saved in this browser</footer>
+<footer class="site-footer">My Own RAG GPT · Made By Om Aman</footer>
+<script type="module" src="/assets/visual.js"></script>
 </body>
 </html>
