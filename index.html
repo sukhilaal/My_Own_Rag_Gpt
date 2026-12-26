@@ -160,6 +160,14 @@ button {
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 </style>
 <style id="vector-loader-style">
+#intro-splash{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#291408 0%,#100b08 48%,#080808 88%);color:#fff2e5;opacity:1;visibility:visible;transition:opacity .48s ease,visibility .48s ease;font-family:'Space Grotesk',Arial,sans-serif}
+#intro-splash.is-done{opacity:0;visibility:hidden;pointer-events:none}
+#intro-splash .intro-content{display:flex;flex-direction:column;align-items:center;gap:20px;padding:24px;text-align:center}
+#intro-splash .intro-mark{display:grid;place-items:center;width:58px;height:58px;border:1px solid #81431f;border-radius:19px;background:#25150c;color:#ff8b38;box-shadow:0 0 40px #ff76251c}
+#intro-splash .intro-credit{min-height:1.5em;color:#fff2e5;font:600 clamp(17px,3.5vw,29px)/1.35 'IBM Plex Mono',Consolas,monospace;letter-spacing:.015em}
+#intro-splash .intro-credit:after{content:'';display:inline-block;width:2px;height:1em;margin-left:5px;background:#ff8b38;vertical-align:-.1em;animation:vl-blink .8s step-end infinite}
+#intro-splash .intro-line{width:min(220px,55vw);height:2px;overflow:hidden;border-radius:2px;background:#382519}
+#intro-splash .intro-line i{display:block;width:0;height:100%;background:#ff8b38;transition:width .3s ease}
 #vector-loader{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;overflow:auto;padding:clamp(14px,4vw,55px);background:radial-gradient(ellipse at 50% 20%,#291408 0%,#100b08 43%,#080808 85%);color:#f7eee5;font-family:'Space Grotesk',Arial,sans-serif;opacity:1;transition:opacity .45s ease,visibility .45s ease;animation:vl-failsafe .01s 9s forwards}
 #vector-loader.vl-done{opacity:0;visibility:hidden;pointer-events:none}
 @keyframes vl-failsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
@@ -204,11 +212,42 @@ button {
 @keyframes vl-blink{50%{opacity:0}}
 @media(max-width:480px){#vector-loader .vl-query-status{display:none}#vector-loader .vl-card{padding:10px}#vector-loader .vl-top{letter-spacing:.05em}}
 @media(prefers-reduced-motion:reduce){#vector-loader *,#vector-loader{transition:none!important}#vector-loader .vl-caret,#vector-loader .vl-live:before{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#intro-splash,#intro-splash *{transition:none!important;animation:none!important}}
 </style>
-<noscript><style>#vector-loader{display:none!important}</style></noscript>
+<noscript><style>#vector-loader,#intro-splash{display:none!important}</style></noscript>
 <link rel="stylesheet" href="/assets/app.css">
 </head>
 <body>
+<div id="intro-splash" role="status" aria-label="Made By Om Aman Srivastava">
+  <div class="intro-content">
+    <span class="intro-mark" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M3 17 8 7l4 7 4-9 5 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="3" cy="17" r="1.5" fill="currentColor"/><circle cx="21" cy="17" r="1.5" fill="currentColor"/></svg></span>
+    <span class="intro-credit" id="intro-credit" aria-live="polite"></span>
+    <span class="intro-line" aria-hidden="true"><i id="intro-progress"></i></span>
+  </div>
+</div>
+<script>
+(function(){
+  var splash=document.getElementById('intro-splash'),credit=document.getElementById('intro-credit'),progress=document.getElementById('intro-progress');
+  if(!splash)return;
+  var message='Made By Om Aman Srivastava',reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches,index=0;
+  function complete(){
+    progress.style.width='100%';
+    setTimeout(function(){
+      splash.classList.add('is-done');
+      setTimeout(function(){
+        splash.remove();window.__miniIntroDone=true;
+        window.dispatchEvent(new Event('mini-intro-done'));
+      },reduced?0:520);
+    },reduced?200:380);
+  }
+  if(reduced){credit.textContent=message;complete();return;}
+  function type(){
+    index++;credit.textContent=message.slice(0,index);progress.style.width=(index/message.length*100)+'%';
+    if(index<message.length)setTimeout(type,48);else setTimeout(complete,380);
+  }
+  setTimeout(type,180);
+})();
+</script>
 <div id="vector-loader" role="region" aria-label="Loading My Own mini LLM">
   <div class="vl-shell">
     <div class="vl-top">
@@ -239,7 +278,8 @@ button {
 (function(){
   var el=document.getElementById('vector-loader');
   if(!el)return;
-  setTimeout(function(){el.classList.add('vl-done');setTimeout(function(){el.remove()},500)},8000);
+  function arm(){setTimeout(function(){el.classList.add('vl-done');setTimeout(function(){el.remove()},500)},8000)}
+  if(window.__miniIntroDone)arm();else window.addEventListener('mini-intro-done',arm,{once:true});
 })();
 </script>
 <script type="module" src="/assets/loader.js" async></script>

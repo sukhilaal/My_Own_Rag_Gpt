@@ -1,5 +1,5 @@
 import {createVectorDemo,drawVectorCanvas} from './vector-demo.js';
-(function(){
+function startLoader(){
   const overlay=document.getElementById('vector-loader');
   if(!overlay)return;
   const canvas=document.getElementById('vl-canvas');
@@ -40,4 +40,6 @@ import {createVectorDemo,drawVectorCanvas} from './vector-demo.js';
     requestAnimationFrame(draw);
   }
   window.addEventListener('resize',resize);resize();requestAnimationFrame(draw);
-})();
+}
+if(window.__miniIntroDone)startLoader();
+else window.addEventListener('mini-intro-done',startLoader,{once:true});
