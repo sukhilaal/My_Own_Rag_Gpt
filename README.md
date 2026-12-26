@@ -4,7 +4,21 @@
 
 [![Live demo](https://img.shields.io/badge/Live_demo-Vercel-000000?style=for-the-badge&logo=vercel)](https://my-own-mini-llm.vercel.app)
 ![Project status](https://img.shields.io/badge/Status-Deployed-16a34a?style=for-the-badge)
+[![LLM evals](https://github.com/sukhilaal/My-Own-mini-LLM/actions/workflows/llm-evals.yml/badge.svg)](https://github.com/sukhilaal/My-Own-mini-LLM/actions/workflows/llm-evals.yml)
 
+<!-- llm-evals:start -->
+## LLM evaluation scoreboard
+
+**Provider:** local:hash-v1 · **Cases:** 8 · **Top K:** 3
+
+| Metric | Score |
+| --- | ---: |
+| Retrieval hit rate @3 | 100.0% |
+| Answer keyword coverage | 100.0% |
+| Lexical groundedness | 100.0% |
+
+Scores come from the committed 8-question dataset and the app’s default extractive answer provider. Lexical groundedness checks whether answer words occur in retrieved passages. These reproducible baseline metrics are not human ratings or model-agnostic quality scores. Latest run: 2026-12-26T13:50:41.554Z.
+<!-- llm-evals:end -->
 ## Technology stack
 
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=000000)
@@ -44,6 +58,7 @@ git clone https://github.com/sukhilaal/My-Own-mini-LLM.git
 cd My-Own-mini-LLM
 npm install
 npm test
+npm run eval
 npm start
 ```
 
@@ -72,6 +87,7 @@ After changing the embedding model, remove and reinsert existing documents. A lo
 | `index.html` | Interactive interface |
 | `main.cpp` | Original C++ server |
 | `tests/` | Automated tests |
+| `evals/` | RAG evaluation dataset and latest scores |
 
 Use `POST /api` with a JSON object containing `path`, `method`, `body`, and optionally `state`. Mutations return updated state for subsequent requests. Routes include `/search`, `/benchmark`, `/items`, `/insert`, `/hnsw-info`, `/status`, `/doc/insert`, `/doc/list`, `/doc/search`, and `/doc/ask`. The UI handles state automatically.
 

@@ -1,0 +1,234 @@
+{
+  "evaluatedAt": "2026-12-26T13:50:41.554Z",
+  "provider": "local:hash-v1",
+  "dataset": "My Own mini LLM RAG evaluation",
+  "cases": 8,
+  "topK": 3,
+  "scores": {
+    "retrievalHitRate": 1,
+    "answerKeywordCoverage": 1,
+    "lexicalGroundedness": 1
+  },
+  "details": [
+    {
+      "question": "How do Helios molten-salt tanks store solar energy for night-time electricity, and for how long?",
+      "expectedTitle": "Helios Solar Storage",
+      "retrievedTitles": [
+        "Helios Solar Storage",
+        "Cedar Library Archive",
+        "Pine Ridge Forest Restoration"
+      ],
+      "answer": "Helios stores daytime solar power as heat in insulated molten-salt tanks. After sunset, that stored heat runs a steam turbine to generate electricity for up to 14 hours.",
+      "retrievalHit": true,
+      "keywordCoverage": 1,
+      "groundedness": 1,
+      "phrases": [
+        {
+          "phrase": "molten-salt",
+          "found": true
+        },
+        {
+          "phrase": "steam turbine",
+          "found": true
+        },
+        {
+          "phrase": "14 hours",
+          "found": true
+        }
+      ]
+    },
+    {
+      "question": "Which trees are planted in Pine Ridge and how do they reduce runoff?",
+      "expectedTitle": "Pine Ridge Forest Restoration",
+      "retrievedTitles": [
+        "Pine Ridge Forest Restoration",
+        "Summit Clinic Cooling",
+        "Atlas Workshop Printing"
+      ],
+      "answer": "Pine Ridge restoration teams plant native spruce and birch trees to stabilize soil on hillsides. The forest canopy slows rainwater runoff, and crews water new seedlings through their first two summers.",
+      "retrievalHit": true,
+      "keywordCoverage": 1,
+      "groundedness": 1,
+      "phrases": [
+        {
+          "phrase": "spruce",
+          "found": true
+        },
+        {
+          "phrase": "birch",
+          "found": true
+        },
+        {
+          "phrase": "forest canopy",
+          "found": true
+        },
+        {
+          "phrase": "runoff",
+          "found": true
+        }
+      ]
+    },
+    {
+      "question": "What battery do Harbor buses use and how far can they travel on a charge?",
+      "expectedTitle": "Harbor Battery Fleet",
+      "retrievedTitles": [
+        "Harbor Battery Fleet",
+        "Summit Clinic Cooling",
+        "Pine Ridge Forest Restoration"
+      ],
+      "answer": "Each bus uses a 320-kilowatt-hour lithium iron phosphate battery, and a full charge supports about 240 kilometers of city routes. A battery backup powers the cooling units during outages, and an alert is sent if temperatures leave that range.",
+      "retrievalHit": true,
+      "keywordCoverage": 1,
+      "groundedness": 1,
+      "phrases": [
+        {
+          "phrase": "320-kilowatt-hour",
+          "found": true
+        },
+        {
+          "phrase": "lithium iron phosphate",
+          "found": true
+        },
+        {
+          "phrase": "240 kilometers",
+          "found": true
+        }
+      ]
+    },
+    {
+      "question": "How are Cedar Library newspapers scanned and made searchable?",
+      "expectedTitle": "Cedar Library Archive",
+      "retrievedTitles": [
+        "Cedar Library Archive",
+        "Atlas Workshop Printing",
+        "Pine Ridge Forest Restoration"
+      ],
+      "answer": "Cedar Library scans fragile newspapers at 600 dots per inch and stores preservation copies as TIFF files. Optical character recognition creates searchable text, while staff review names and dates for accuracy.",
+      "retrievalHit": true,
+      "keywordCoverage": 1,
+      "groundedness": 1,
+      "phrases": [
+        {
+          "phrase": "600 dots per inch",
+          "found": true
+        },
+        {
+          "phrase": "TIFF",
+          "found": true
+        },
+        {
+          "phrase": "optical character recognition",
+          "found": true
+        }
+      ]
+    },
+    {
+      "question": "At what depths do Northstar sensors measure soil moisture, and how do farmers use the readings?",
+      "expectedTitle": "Northstar Crop Sensors",
+      "retrievedTitles": [
+        "Northstar Crop Sensors",
+        "Harbor Battery Fleet",
+        "Riverline Water Testing"
+      ],
+      "answer": "Northstar soil sensors measure moisture at 20 and 50 centimeters below the surface. Farmers use the readings to schedule drip irrigation before the root zone becomes too dry.",
+      "retrievalHit": true,
+      "keywordCoverage": 1,
+      "groundedness": 1,
+      "phrases": [
+        {
+          "phrase": "20",
+          "found": true
+        },
+        {
+          "phrase": "50 centimeters",
+          "found": true
+        },
+        {
+          "phrase": "drip irrigation",
+          "found": true
+        }
+      ]
+    },
+    {
+      "question": "What temperature range is used to store Summit Clinic vaccines?",
+      "expectedTitle": "Summit Clinic Cooling",
+      "retrievedTitles": [
+        "Summit Clinic Cooling",
+        "Atlas Workshop Printing",
+        "Helios Solar Storage"
+      ],
+      "answer": "Summit Clinic keeps vaccines between 2 and 8 degrees Celsius in monitored refrigerators. A battery backup powers the cooling units during outages, and an alert is sent if temperatures leave that range.",
+      "retrievalHit": true,
+      "keywordCoverage": 1,
+      "groundedness": 1,
+      "phrases": [
+        {
+          "phrase": "2 and 8 degrees Celsius",
+          "found": true
+        },
+        {
+          "phrase": "battery backup",
+          "found": true
+        },
+        {
+          "phrase": "alert",
+          "found": true
+        }
+      ]
+    },
+    {
+      "question": "When and where does Riverline publish its water test results?",
+      "expectedTitle": "Riverline Water Testing",
+      "retrievedTitles": [
+        "Riverline Water Testing",
+        "Pine Ridge Forest Restoration",
+        "Cedar Library Archive"
+      ],
+      "answer": "The laboratory measures nitrate and phosphate levels and publishes the results on the public dashboard each Friday. Riverline volunteers collect water samples every Monday morning from six marked sites.",
+      "retrievalHit": true,
+      "keywordCoverage": 1,
+      "groundedness": 1,
+      "phrases": [
+        {
+          "phrase": "Monday morning",
+          "found": true
+        },
+        {
+          "phrase": "six marked sites",
+          "found": true
+        },
+        {
+          "phrase": "Friday",
+          "found": true
+        }
+      ]
+    },
+    {
+      "question": "What material and nozzle temperature does Atlas Workshop use?",
+      "expectedTitle": "Atlas Workshop Printing",
+      "retrievedTitles": [
+        "Atlas Workshop Printing",
+        "Riverline Water Testing",
+        "Northstar Crop Sensors"
+      ],
+      "answer": "The printer runs at a nozzle temperature of 240 degrees Celsius, and each finished part is checked for fit before delivery. Atlas Workshop prints replacement parts with recycled PETG filament.",
+      "retrievalHit": true,
+      "keywordCoverage": 1,
+      "groundedness": 1,
+      "phrases": [
+        {
+          "phrase": "recycled PETG",
+          "found": true
+        },
+        {
+          "phrase": "240 degrees Celsius",
+          "found": true
+        },
+        {
+          "phrase": "checked for fit",
+          "found": true
+        }
+      ]
+    }
+  ]
+}

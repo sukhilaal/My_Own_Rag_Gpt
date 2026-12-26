@@ -1,0 +1,81 @@
+{
+  "name": "My Own mini LLM RAG evaluation",
+  "version": 1,
+  "topK": 3,
+  "documents": [
+    {
+      "title": "Helios Solar Storage",
+      "text": "Helios stores daytime solar power as heat in insulated molten-salt tanks. After sunset, that stored heat runs a steam turbine to generate electricity for up to 14 hours."
+    },
+    {
+      "title": "Pine Ridge Forest Restoration",
+      "text": "Pine Ridge restoration teams plant native spruce and birch trees to stabilize soil on hillsides. The forest canopy slows rainwater runoff, and crews water new seedlings through their first two summers."
+    },
+    {
+      "title": "Harbor Battery Fleet",
+      "text": "The Harbor fleet charges electric buses overnight at the depot. Each bus uses a 320-kilowatt-hour lithium iron phosphate battery, and a full charge supports about 240 kilometers of city routes."
+    },
+    {
+      "title": "Cedar Library Archive",
+      "text": "Cedar Library scans fragile newspapers at 600 dots per inch and stores preservation copies as TIFF files. Optical character recognition creates searchable text, while staff review names and dates for accuracy."
+    },
+    {
+      "title": "Northstar Crop Sensors",
+      "text": "Northstar soil sensors measure moisture at 20 and 50 centimeters below the surface. Farmers use the readings to schedule drip irrigation before the root zone becomes too dry."
+    },
+    {
+      "title": "Summit Clinic Cooling",
+      "text": "Summit Clinic keeps vaccines between 2 and 8 degrees Celsius in monitored refrigerators. A battery backup powers the cooling units during outages, and an alert is sent if temperatures leave that range."
+    },
+    {
+      "title": "Riverline Water Testing",
+      "text": "Riverline volunteers collect water samples every Monday morning from six marked sites. The laboratory measures nitrate and phosphate levels and publishes the results on the public dashboard each Friday."
+    },
+    {
+      "title": "Atlas Workshop Printing",
+      "text": "Atlas Workshop prints replacement parts with recycled PETG filament. The printer runs at a nozzle temperature of 240 degrees Celsius, and each finished part is checked for fit before delivery."
+    }
+  ],
+  "cases": [
+    {
+      "question": "How do Helios molten-salt tanks store solar energy for night-time electricity, and for how long?",
+      "expectedTitle": "Helios Solar Storage",
+      "requiredPhrases": ["molten-salt", "steam turbine", "14 hours"]
+    },
+    {
+      "question": "Which trees are planted in Pine Ridge and how do they reduce runoff?",
+      "expectedTitle": "Pine Ridge Forest Restoration",
+      "requiredPhrases": ["spruce", "birch", "forest canopy", "runoff"]
+    },
+    {
+      "question": "What battery do Harbor buses use and how far can they travel on a charge?",
+      "expectedTitle": "Harbor Battery Fleet",
+      "requiredPhrases": ["320-kilowatt-hour", "lithium iron phosphate", "240 kilometers"]
+    },
+    {
+      "question": "How are Cedar Library newspapers scanned and made searchable?",
+      "expectedTitle": "Cedar Library Archive",
+      "requiredPhrases": ["600 dots per inch", "TIFF", "optical character recognition"]
+    },
+    {
+      "question": "At what depths do Northstar sensors measure soil moisture, and how do farmers use the readings?",
+      "expectedTitle": "Northstar Crop Sensors",
+      "requiredPhrases": ["20", "50 centimeters", "drip irrigation"]
+    },
+    {
+      "question": "What temperature range is used to store Summit Clinic vaccines?",
+      "expectedTitle": "Summit Clinic Cooling",
+      "requiredPhrases": ["2 and 8 degrees Celsius", "battery backup", "alert"]
+    },
+    {
+      "question": "When and where does Riverline publish its water test results?",
+      "expectedTitle": "Riverline Water Testing",
+      "requiredPhrases": ["Monday morning", "six marked sites", "Friday"]
+    },
+    {
+      "question": "What material and nozzle temperature does Atlas Workshop use?",
+      "expectedTitle": "Atlas Workshop Printing",
+      "requiredPhrases": ["recycled PETG", "240 degrees Celsius", "checked for fit"]
+    }
+  ]
+}

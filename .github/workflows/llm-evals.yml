@@ -1,0 +1,35 @@
+name: LLM evals
+
+on:
+  push:
+    paths:
+      - 'lib/**'
+      - 'evals/**'
+      - 'scripts/eval.js'
+      - '.github/workflows/llm-evals.yml'
+  pull_request:
+    paths:
+      - 'lib/**'
+      - 'evals/**'
+      - 'scripts/eval.js'
+      - '.github/workflows/llm-evals.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run the RAG evaluation suite
+        run: node scripts/eval.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: llm-eval-scores
+          path: evals/latest.json
+          retention-days: 30

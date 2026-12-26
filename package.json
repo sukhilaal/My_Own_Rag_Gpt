@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node scripts/build.js",
     "test": "node --test",
+    "eval": "node scripts/eval.js",
     "start": "node scripts/dev.js"
   },
   "dependencies": {
