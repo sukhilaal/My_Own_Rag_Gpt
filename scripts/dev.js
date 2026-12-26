@@ -30,4 +30,4 @@ createServer(async(req,res)=>{
     return;
   }
   res.writeHead(404);res.end();
-}).listen(Number(process.env.PORT)||3000,()=>console.log('My Own RAG GPT listening on http://localhost:'+(process.env.PORT||3000)));
+}).listen(Number(process.env.PORT)||3000,()=>console.log('My Own mini LLM listening on http://localhost:'+(process.env.PORT||3000)));

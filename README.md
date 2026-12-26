@@ -1,8 +1,8 @@
-# My_Own_Rag_Gpt
+# My Own mini LLM
 
 **Explore vector search, compare indexing algorithms, and query your own documents in an interactive workspace.**
 
-[![Live demo](https://img.shields.io/badge/Live_demo-Vercel-000000?style=for-the-badge&logo=vercel)](https://vector-rag-om-aman-srivastava.vercel.app)
+[![Live demo](https://img.shields.io/badge/Live_demo-Vercel-000000?style=for-the-badge&logo=vercel)](https://my-own-mini-llm.vercel.app)
 ![Project status](https://img.shields.io/badge/Status-Deployed-16a34a?style=for-the-badge)
 
 ## Technology stack
@@ -40,8 +40,8 @@ The default mode uses deterministic 768-dimensional token embeddings and extract
 Install Node.js 20 or newer, then run
 
 ```sh
-git clone https://github.com/sukhilaal/My_Own_Rag_Gpt.git
-cd My_Own_Rag_Gpt
+git clone https://github.com/sukhilaal/My-Own-mini-LLM.git
+cd My-Own-mini-LLM
 npm install
 npm test
 npm start
